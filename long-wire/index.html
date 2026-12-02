@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Long Wire</title>
+<meta name="description" content="A map and essay on the submarine telegraph cables of 1850–1914 and the fibre-optic systems laid along them.">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{
+  /* A sea chart pinned beside a column of text. Two inks and one buoy colour. The chart is the only loud thing on the page. */
+  --paper:#F1F3F0;      /* chart paper, cool */
+  --ink:#000;           /* fibre, text */
+  --red:#C8102E;        /* telegraph: the red of the All Red Line */
+  --buoy:#F2B700;       /* special-mark yellow: shared shores, chokepoints */
+  --soft:#3d4340;       /* secondary text */
+  --rule:rgba(0,0,0,.26);
+  --wash:rgba(0,0,0,.05);
+  --land-line:rgba(0,0,0,.24);
+  --land-fill:rgba(0,0,0,.05);
+  --grat:rgba(0,0,0,.14);
+  --face:"Old Standard TT","Century Schoolbook","Bodoni 72",Georgia,"Times New Roman",serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#000; --ink:#ECE7DA; --red:#FF4A5E; --buoy:#F2B700; --soft:#b9b4a8;
+    --rule:rgba(236,231,218,.34); --wash:rgba(236,231,218,.08);
+    --land-line:rgba(236,231,218,.26); --land-fill:rgba(236,231,218,.07); --grat:rgba(236,231,218,.17);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#000; --ink:#ECE7DA; --red:#FF4A5E; --buoy:#F2B700; --soft:#b9b4a8;
+  --rule:rgba(236,231,218,.34); --wash:rgba(236,231,218,.08);
+  --land-line:rgba(236,231,218,.26); --land-fill:rgba(236,231,218,.07); --grat:rgba(236,231,218,.17);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.1875rem/1.6 var(--face);font-variant-numeric:lining-nums}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.16em}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+sup{font-size:.68em;line-height:0;margin-left:.08em}
+sup a{text-decoration:none;padding:0 .08em}
+sup a:hover{text-decoration:underline}
+
+/* ---------- sheet: text column and pinned chart */
+.sheet{display:grid;grid-template-columns:minmax(21rem,35rem) minmax(0,1fr)}
+.chart{grid-column:2;grid-row:1;position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-rows:minmax(0,1fr) auto;border-left:1px solid var(--ink);background:var(--paper)}
+.text{grid-column:1;grid-row:1;padding:0 clamp(1.1rem,3.2vw,2.75rem) 5rem;min-width:0}
+.stage{position:relative;min-height:0;overflow:hidden}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+#map.over{cursor:pointer}
+#map.drag{cursor:grabbing}
+.load{position:absolute;inset:auto 0 45% 0;margin:0;text-align:center;font-style:italic;color:var(--soft)}
+
+.key{position:absolute;left:.9rem;top:.8rem;margin:0;padding:0;list-style:none;font-size:.875rem;line-height:1.3;font-style:italic;background:var(--paper);padding:.5rem .7rem .55rem;border:1px solid var(--rule)}
+.key li{display:flex;align-items:center;gap:.6rem;white-space:nowrap}
+.key svg{flex:none;width:2.6rem;height:.75rem;overflow:visible}
+.key .tel{color:var(--red)}
+
+.card{position:absolute;right:.9rem;bottom:.9rem;width:min(25rem,calc(100% - 1.8rem));max-height:calc(100% - 1.8rem);overflow:auto;background:var(--paper);border:1px solid var(--ink);padding:.9rem 1rem 1rem;font-size:.9375rem;line-height:1.45}
+.card h3{font-size:1.4rem;line-height:1.15;font-weight:400;margin:.1rem 2.6rem .15rem 0;text-wrap:balance}
+.card .kind{margin:0;font-style:italic;color:var(--soft)}
+.card .kind b{font-weight:400;font-style:normal}
+.card .kind.tel{color:var(--red)}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:.15rem .8rem;margin:.6rem 0}
+.card dt{font-style:italic;color:var(--soft)}
+.card dd{margin:0}
+.card p{margin:.5rem 0 0}
+.card .src{font-size:.8125rem;color:var(--soft);font-style:italic}
+.card .x{position:absolute;right:.5rem;top:.45rem;border:0;background:none;padding:.25rem .4rem;font-style:italic;font-size:.875rem;text-decoration:underline;text-decoration-thickness:1px;cursor:pointer}
+
+.bar{border-top:1px solid var(--ink);padding:.55rem .9rem .7rem;display:grid;gap:.45rem .9rem;grid-template-columns:auto minmax(0,1fr);align-items:center;font-size:.9375rem;line-height:1.3}
+.when{display:flex;align-items:baseline;gap:.8rem;grid-column:1 / -1;min-height:2.7rem}
+#yr{font-size:2.5rem;line-height:1;letter-spacing:.01em;min-width:4.4ch}
+#ev{font-style:italic;color:var(--soft);text-wrap:balance}
+.time{grid-column:1 / -1;display:flex;gap:.8rem;align-items:center}
+.time input{flex:1;min-width:0;accent-color:var(--red);height:1.4rem}
+.btn{border:1px solid var(--ink);background:none;padding:.2rem .65rem .25rem;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--wash)}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.opts{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:.45rem 1.4rem;align-items:center}
+.opts fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.3rem .5rem;align-items:center;min-width:0}
+.opts legend{float:left;padding:0;margin-right:.5rem;font-style:italic;color:var(--soft)}
+.opts label{display:inline-flex;align-items:center;gap:.35rem;cursor:pointer;white-space:nowrap}
+.opts input[type=checkbox],.opts input[type=radio]{accent-color:var(--ink);width:1rem;height:1rem;margin:0}
+.more{display:none}
+
+/* ---------- text */
+.cartouche{text-align:center;padding:clamp(2.2rem,7vh,4.5rem) 0 2.4rem;border-bottom:1px solid var(--ink)}
+.cartouche h1{font-weight:400;font-size:clamp(2.5rem,4.6vw,3.9rem);line-height:1;letter-spacing:.13em;margin:0 -.13em .9rem 0;text-transform:uppercase;text-wrap:balance}
+.cartouche .sub{font-style:italic;font-size:1.375rem;line-height:1.3;margin:0 auto;max-width:24ch;text-wrap:balance}
+.cartouche .by{margin:1.5rem 0 0;font-size:1rem;letter-spacing:.06em}
+.cartouche .note{margin:.55rem auto 0;font-size:.9375rem;font-style:italic;color:var(--soft);max-width:34ch;line-height:1.4;text-wrap:balance}
+.how{margin:1.6rem 0 0;font-size:1rem;font-style:italic;color:var(--soft);line-height:1.5}
+
+.step{padding:3.2rem 0 2.2rem;min-height:72vh;border-bottom:1px solid var(--rule)}
+.step:last-of-type{border-bottom:0}
+.step header{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin:0 0 1rem}
+.step h2{font-weight:400;font-size:2.125rem;line-height:1.1;margin:0;text-wrap:balance}
+.step .when2{font-style:italic;font-size:1rem;color:var(--soft);white-space:nowrap}
+.step p{margin:0;hyphens:auto}
+.step p + p{text-indent:1.5em}
+.step p.flush{text-indent:0;margin-top:.9rem}
+
+.sites{list-style:none;margin:1rem 0 1.1rem;padding:0;display:flex;flex-wrap:wrap;gap:.4rem}
+.sites button{border:1px solid var(--ink);background:none;padding:.12rem .55rem .2rem;font-size:.9375rem;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem}
+.sites button::before{content:"";width:.5rem;height:.5rem;background:var(--buoy);outline:1px solid var(--ink);transform:rotate(45deg);flex:none}
+.sites button.gone::before{background:none}
+.sites button:hover{background:var(--wash)}
+.sites button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+
+/* ---------- back matter */
+.back{border-top:1px solid var(--ink);padding:3rem clamp(1.1rem,4vw,3.5rem) 4rem;background:var(--paper);position:relative;z-index:6}
+.back h2{font-weight:400;font-size:1.75rem;margin:0 0 1rem}
+.back section{max-width:72rem;margin:0 auto 3.2rem}
+.cols{columns:2 24rem;column-gap:3rem;font-size:.9375rem;line-height:1.5}
+.cols li,.cols p{break-inside:avoid}
+ol.notes{margin:0;padding-left:1.7rem}
+ol.notes li{margin:0 0 .45rem;padding-left:.2rem}
+ul.refs{list-style:none;margin:0;padding:0}
+ul.refs li{margin:0 0 .5rem;padding-left:1.5em;text-indent:-1.5em}
+.method p{margin:0 0 .8rem;max-width:42rem}
+.method{font-size:1.0625rem;line-height:1.58}
+details{border-top:1px solid var(--rule);padding:.6rem 0}
+details:last-of-type{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;font-size:1.125rem}
+.tablewrap{overflow-x:auto;margin-top:.7rem}
+table{border-collapse:collapse;font-size:.875rem;line-height:1.4;min-width:46rem;width:100%}
+th,td{text-align:left;vertical-align:top;padding:.3rem .9rem .35rem 0;border-bottom:1px solid var(--rule)}
+th{font-weight:400;font-style:italic;color:var(--soft)}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+td button{border:0;background:none;padding:0;text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em;cursor:pointer}
+.colophon{font-size:.9375rem;font-style:italic;color:var(--soft);max-width:44rem;margin:0 auto;text-align:center;line-height:1.5}
+
+@media (max-width:900px){
+  body{font-size:1.0625rem}
+  .sheet{display:block}
+  .chart{height:56svh;border-left:0;border-bottom:1px solid var(--ink);z-index:5}
+  .key{font-size:.75rem;left:.5rem;top:.5rem;padding:.3rem .45rem}
+  .key svg{width:1.8rem}
+  .key li.extra{display:none}
+  .bar{padding:.35rem .6rem .45rem;font-size:.875rem;gap:.3rem}
+  .when{min-height:0}
+  #yr{font-size:1.7rem}
+  #ev{font-size:.8125rem;line-height:1.2}
+  .more{display:inline-block}
+  .opts{display:none}
+  .opts.open{display:flex}
+  .card{right:.4rem;left:.4rem;bottom:.4rem;width:auto;font-size:.875rem;padding:.6rem .7rem .7rem;max-height:calc(100% - .8rem)}
+  .card h3{font-size:1.2rem}
+  .step{min-height:60vh;padding:2.4rem 0 1.8rem}
+  .step h2{font-size:1.75rem}
+  .cartouche .sub{font-size:1.2rem}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="sheet">
+
+<section class="chart" aria-label="Chart of submarine cables">
+  <div class="stage" id="stage">
+    <canvas id="map" role="img" aria-label="World chart. Telegraph cables opened between 1851 and 1911 are drawn in red dot-and-dash; fibre-optic systems from 1988 to the present are drawn in solid black. Every cable drawn is listed in the tables at the end of the page."></canvas>
+    <p class="load" id="load">Drawing the chart…</p>
+    <ul class="key" id="key" aria-label="Key"></ul>
+    <aside class="card" id="card" hidden></aside>
+  </div>
+  <div class="bar">
+    <div class="when"><output id="yr" for="year">2026</output><span id="ev"></span></div>
+    <div class="time">
+      <button class="btn" id="play" type="button">Play from 1850</button>
+      <input id="year" type="range" min="1850" max="2026" step="1" value="2026" aria-label="Show cables laid by this year">
+      <button class="btn more" id="more" type="button" aria-expanded="false" aria-controls="opts">Options</button>
+    </div>
+    <div class="opts" id="opts">
+      <fieldset><legend>Show</legend>
+        <label><input type="checkbox" id="showT" checked> telegraph</label>
+        <label><input type="checkbox" id="showF" checked> fibre</label>
+      </fieldset>
+      <fieldset><legend>Weight by</legend>
+        <label><input type="radio" name="mode" id="modeEra" value="era" checked> era</label>
+        <label><input type="radio" name="mode" id="modeOwner" value="owner"> owner</label>
+      </fieldset>
+      <fieldset><legend>Centre on</legend>
+        <button class="btn" type="button" data-centre="-30">Atlantic</button>
+        <button class="btn" type="button" data-centre="35">Africa</button>
+        <button class="btn" type="button" data-centre="-170">Pacific</button>
+      </fieldset>
+      <fieldset><legend>Scale</legend>
+        <button class="btn" type="button" id="zin" aria-label="Zoom in">Closer</button>
+        <button class="btn" type="button" id="zout" aria-label="Zoom out">Wider</button>
+        <button class="btn" type="button" id="zall">Whole chart</button>
+      </fieldset>
+    </div>
+  </div>
+</section>
+
+<article class="text" id="text">
+  <header class="cartouche" id="top">
+    <h1>The Long Wire</h1>
+    <p class="sub">Submarine telegraph cables, 1850–1914, and the fibre-optic systems laid along them, 1988–2026</p>
+    <p class="by">Global South Solidarities, 2026</p>
+    <p class="note">Equal Earth projection. Cable routes are schematic and are not to be used for navigation.</p>
+  </header>
+  <p class="how">The chart follows the text as you read. You can also take hold of it: drag to move it, choose a year, or select any line to see who laid it and where it lands.</p>
+
+  <section class="step" id="seabed">
+    <header><h2>The cloud has a sea bed</h2><span class="when2">2026</span></header>
+    <p>Almost everything that is called the cloud travels along the sea floor. The lowest estimate in circulation is that submarine cables carry 95 per cent of the data that moves between continents; most recent sources say more than 99.<sup><a href="#n1">1</a></sup> In September 2026 the industry’s reference count stood at 607 systems in service and 102 more planned, and the cable in service ran to something like 1.4 million kilometres. Each one is about as thick as a garden hose.<sup><a href="#n2">2</a></sup></p>
+    <p>The chart beside this text draws 78 of those systems in black. In red, with the dot and dash of the code they carried, it draws 41 telegraph lines opened between 1851 and 1911. The subject of this page is the relation between the two inks. The fibre-optic internet was not laid on an empty ocean. It was laid along the routes, into the ports and often through the institutions of a telegraph network that had been built to run empires. Nicole Starosielski, who followed these cables across the Pacific, found each generation of systems routed along the one before it.<sup><a href="#n3">3</a></sup> Dhanashree Thorat describes the result as sedimented: a colonial topography lying under the digital one.<sup><a href="#n4">4</a></sup></p>
+    <p>Infrastructure, Susan Leigh Star observed, goes unseen until it breaks.<sup><a href="#n5">5</a></sup> The chart is an attempt to see it while it works, and to ask whom it works for.</p>
+  </section>
+
+  <section class="step" id="copper">
+    <header><h2>Copper</h2><span class="when2">1851–1866</span></header>
+    <p>The first cable that lasted crossed the Strait of Dover in 1851. The Atlantic took longer. A cable landed at Valentia Island and at Trinity Bay in Newfoundland in August 1858 and carried messages for a few weeks before its insulation failed. In July 1866 the steamship <i>Great Eastern</i> laid one that held, from Valentia to Heart’s Content, then went back for the cable lost the year before and finished that as well.<sup><a href="#n6">6</a></sup></p>
+    <p>The companies were private and they were British. Britain had the capital, the cable ships, nearly all the factories that could make a deep-sea cable and, through Singapore, the supply of the one material that could insulate it. By 1892 British firms owned 66.3 per cent of the submarine cable in the world.<sup><a href="#n7">7</a></sup> The Atlantic was the smaller part of what they built.</p>
+  </section>
+
+  <section class="step" id="india">
+    <header><h2>The line to India</h2><span class="when2">1857–1872</span></header>
+    <p>News of the rebellion of 1857 took more than a month to reach London. The first response was a cable down the Red Sea, laid with a government guarantee in 1859 and 1860. It failed section by section and never carried a message through. The second went by the Persian Gulf to Ottoman landlines and worked from 1865, slowly, through relays that London did not control.<sup><a href="#n7">7</a></sup></p>
+    <p>The third is the red line that runs across the middle of the chart. Between 1868 and 1870 three companies laid cable from Cornwall to Lisbon, Gibraltar, Malta and Alexandria, and from Suez down the Red Sea to Aden and Bombay. The last section came ashore at Porthcurno on 8 June 1870. Within two years the line had been carried on to Madras, Penang, Singapore, Hong Kong and Port Darwin, and the companies west of India had merged as the Eastern Telegraph Company under John Pender, who had made his first fortune in Manchester cotton.<sup><a href="#n8">8</a></sup> Porthcurno grew into the largest cable station in the world.</p>
+    <p>Look at what the line touches: Gibraltar, Malta, Aden, Bombay, Penang, Singapore, Hong Kong. Beyond Lisbon and the landline across Egypt, every relay stood on ground that Britain held. That was the design. A message that never left British hands could not be read, delayed or cut by a rival, and in a crisis it would arrive before the troopship. Thorat reads the telegraph in India in these terms, as an instrument for holding territory, built where the colonial state needed to hear and to be heard.<sup><a href="#n4">4</a></sup></p>
+  </section>
+
+  <section class="step" id="africa">
+    <header><h2>A continent encircled</h2><span class="when2">1879–1889</span></header>
+    <p>In January 1879 a British column was destroyed at Isandlwana. The news took weeks to reach London, and within months the Treasury was subsidising a cable from Aden to Zanzibar, Mozambique, Delagoa Bay and Durban.<sup><a href="#n9">9</a></sup> On the Atlantic side the cables went down the coast in the years when the Berlin Conference was dividing it: from Cádiz to the Canaries and Senegal in 1883, on to Bathurst, Freetown, Accra, Lagos, Bonny, São Tomé and Luanda by 1886, and north from Cape Town to meet them in 1889.<sup><a href="#n6">6</a></sup> Each power wanted its stations on its own soil, so the red line on this coast is several lines, French, British and Portuguese landings threaded past one another.</p>
+    <p>From 1889 Africa was encircled by cable, and nothing ran across it. The lines tied each colony to the sea and to its metropole. Walter Rodney made the same observation of the railways, which ran from the mine and the plantation to the port and did not join one African territory to another.<sup><a href="#n10">10</a></sup> In 1890 a telegram from Britain to South Africa cost eight shillings and elevenpence a word.<sup><a href="#n11">11</a></sup> The historian Simone Müller has shown that rates of this order kept the world’s network beyond the reach of all but a sliver of the world’s people.<sup><a href="#n12">12</a></sup></p>
+  </section>
+
+  <section class="step" id="pacific">
+    <header><h2>The red line closes</h2><span class="when2">1902</span></header>
+    <p>The last gap was the Pacific. On 31 October 1902 a cable owned by the governments of Britain, Canada, New Zealand and the Australian states was finished, from Bamfield on Vancouver Island to Fanning Island, Fiji, Norfolk Island, Queensland and New Zealand. Fanning had been annexed in 1888 so that the mid-ocean relay would stand on British territory.<sup><a href="#n13">13</a></sup> A telegram could now go round the world without touching foreign soil. Atlases coloured the empire red, and the route was called the All Red Line.</p>
+    <p>Other powers read the chart in the same way and built around it. An American company followed the flag across the Pacific in 1902 and 1903, through Hawai‘i, Midway, Guam and the Philippines, three of them taken in 1898. Germany and the Netherlands made the island of Yap a junction in 1905 so that their traffic to China could keep off British stations. Germany reached New York by the Azores, and West Africa and Brazil by Tenerife and Monrovia.<sup><a href="#n6">6</a></sup></p>
+  </section>
+
+  <section class="step" id="allred">
+    <header><h2>Whose wire</h2><span class="when2">1892–1914</span></header>
+    <p>The chart now weights each line by its owner. The heavy red is British. In 1908 British companies still held 56.2 per cent of the world’s cable, against 19.5 per cent for the United States and 9.4 for France,<sup><a href="#n14">14</a></sup> and the share understates the position, because so many foreign cables came ashore on British territory. One recent reconstruction estimates that around 1900 some 65 per cent of all telegrams passed over British-controlled cable.<sup><a href="#n15">15</a></sup></p>
+    <p>What that was worth became plain on 5 August 1914. On the first day of the war a British cable ship raised and cut the five cables that joined Germany to the Atlantic. For the next four years German messages overseas went by radio, or over lines that British censors could read.<sup><a href="#n16">16</a></sup></p>
+  </section>
+
+  <section class="step" id="gutta">
+    <header><h2>The forest in the cable</h2><span class="when2">Malay Archipelago</span></header>
+    <p>None of this worked without a tree. Copper under the sea must be insulated, and for most of a century the only material that could do it was gutta-percha, a latex that softens in hot water and sets hard and waterproof. The trees that give it grow in the Malay Peninsula, Sumatra, Borneo and the Riau and Lingga islands. They were not tapped. They were felled. Malay, Chinese and Dayak collectors cut down a tree that had taken decades to grow and gathered from it a few hundred grams of gum.<sup><a href="#n17">17</a></sup></p>
+    <p>John Tully calls what followed a Victorian ecological disaster. By 1907 there were some 200,000 nautical miles of cable on the sea floor, and he puts its cost at 88 million trees.<sup><a href="#n17">17</a></sup> The wild tree became scarce across its range, and by the end of the century the cable makers feared the supply would give out. Eleanor Choo has argued that the harvesters, merchants and sultanates of the archipelago held both the supply and the knowledge of the gum, so that the network is better understood as their work too than as a European invention.<sup><a href="#n18">18</a></sup> The trade ran through Singapore, which is one reason the junction of the eastern cables is where it is.</p>
+    <p>The first global communications network was an extractive industry before it carried a word. It took a forest from the colonised tropics, made it the property of London companies, and sold the result back as speed. Michael Kwet’s account of the digital economy a century and a half later has the same structure: materials and labour drawn from the South, ownership and rents held in the North, and an exchange that is unequal by design.<sup><a href="#n19">19</a></sup></p>
+  </section>
+
+  <section class="step" id="glass">
+    <header><h2>Glass on copper</h2><span class="when2">1988–1997</span></header>
+    <p>Between the two networks on this chart there was a third. From 1956 coaxial cables carried telephone calls under the oceans, many of them on Commonwealth routes that the telegraph had opened, and for a time satellites carried more traffic than cables did. Neither is drawn here.</p>
+    <p>Fibre changed the arithmetic. TAT-8, the first fibre-optic cable to cross an ocean, entered service on 14 December 1988 between New Jersey, Cornwall and Brittany.<sup><a href="#n20">20</a></sup> In 1997 a private company called FLAG, for Fiberoptic Link Around the Globe, ran 28,000 kilometres of fibre from Britain to Japan. It left from Porthcurno. It called at Alexandria, crossed Egypt overland to Suez, went down the Red Sea, and landed at Bombay, at Penang and at Hong Kong. More than two-thirds of it was laid by the marine division of Cable &amp; Wireless, the company into which the Eastern Telegraph Company had grown.<sup><a href="#n21">21</a></sup> The chart shows that one black line against the red ones of 1870 and 1871. For most of its length it lies on top of them.</p>
+  </section>
+
+  <section class="step" id="consortia">
+    <header><h2>Shared cables</h2><span class="when2">1998–2009</span></header>
+    <p>For the next decade most long cables were built by consortia of national telephone companies, each paying for a share and landing the cable on its own shore. SAT-3 and SAFE put fibre around southern Africa in 2002. The East African coast waited until July 2009; before that, a message from Mombasa left the continent by satellite.<sup><a href="#n21">21</a></sup></p>
+    <p>The consortium years were no golden age. The carriers were often state monopolies and the routes still ran to Europe. But ownership was spread among the countries at each end of the cable, which is more than can be said of what came next.</p>
+  </section>
+
+  <section class="step" id="platforms">
+    <header><h2>The platforms</h2><span class="when2">2010–2026</span></header>
+    <p>In 2010 Google took a share in a cable from California to Japan. It was the first time a company that sold content had bought into the pipe. TeleGeography’s list of such holdings had 20 cables on it in 2017 and more than 60 by 2024.<sup><a href="#n22">22</a></sup> Google now owns cables outright across the Atlantic, down both coasts of South America and along the west of Africa. Meta leads the consortium behind 2Africa, which at 45,000 kilometres is longer than the equator and is the first single system to ring the continent.<sup><a href="#n23">23</a></sup> In February 2025 it announced Project Waterworth: 50,000 kilometres, five continents, one owner.<sup><a href="#n24">24</a></sup></p>
+    <p>They build because they are the traffic. In 2016 the carriers that run the public internet still accounted for most of the capacity in use between countries. By 2024 content and cloud networks, which in practice means Google, Meta, Microsoft and Amazon, were using about three-quarters of it, and on the Atlantic their share had passed nine-tenths by 2021.<sup><a href="#n25">25</a></sup> A 2026 study that reconstructs every international cable since 1850 estimates that about 70 per cent of the world’s data flows now cross at least one American-owned cable. In the early 1990s the figure was under 20.<sup><a href="#n15">15</a></sup></p>
+    <p>The heavy black lines are the systems in which one of those four companies is an owner. Compare them with the heavy red of 1914. The ink has changed and so has the flag. The shape has not changed much.</p>
+  </section>
+
+  <section class="step" id="shores">
+    <header><h2>The same shores</h2><span class="when2">1866–2026</span></header>
+    <p>Put the two networks together. Each yellow mark is a place where a telegraph cable landed before 1914 and a fibre-optic cable lands now. Select one to go there.</p>
+    <ul class="sites" id="sites"></ul>
+    <p class="flush">Some of this is geography. A strait is a strait: a cable from Europe to India must pass Gibraltar or cross Egypt, and a cable from India to China must pass Singapore. Geography does not explain Guam, or Fanning, or St Helena, or why the Atlantic comes ashore in a Cornish cove. Those were choices that empires made, and they persist because a landing place gathers things that are costly to move: a surveyed sea bed, a station, rights of way, trained people, a legal regime the operator trusts, and other cables to join. Starosielski shows operators in the Pacific returning to the old sites for these reasons, sites first chosen in an era she calls copper cable colonialism.<sup><a href="#n3">3</a></sup></p>
+    <p>The pattern has gaps, and they matter. Valentia and Heart’s Content are museums. The large Atlantic systems now pass Newfoundland by. Some of the West African stations, Brass and Bonny among them, have no successor. Continuity is a habit of capital and of institutions. It is not a law of the sea.</p>
+  </section>
+
+  <section class="step" id="chokes">
+    <header><h2>Chokepoints</h2><span class="when2">2008–2025</span></header>
+    <p>Follow the black lines from Marseille to Mumbai. Nearly all of them cross Egypt on land and run together down the Red Sea to Bab-el-Mandeb, a strait about thirty kilometres wide. This is the route of 1870. It was chosen to keep a telegraph inside the British Empire, and it is now the main road for data between Europe and South Asia.</p>
+    <p>The consequences are regular. On 30 January 2008 two cables were cut off Alexandria within hours of each other; Egypt lost about 70 per cent of its international connectivity and India between 50 and 60.<sup><a href="#n26">26</a></sup> In February 2024 a ship abandoned after a missile strike dragged its anchor across three cables in the southern Red Sea, and about a quarter of the traffic between Asia and Europe had to find another way. On 6 September 2025 two more were cut off Jeddah.<sup><a href="#n27">27</a></sup> In March 2024 a rockfall in an undersea canyon off Abidjan broke four cables at once and slowed or silenced about a dozen West African countries.<sup><a href="#n28">28</a></sup> When a volcanic eruption severed the single cable to Tonga in January 2022, the country was offline for weeks.<sup><a href="#n29">29</a></sup></p>
+    <p>The yellow circles come from the 2026 study already cited, which models the share of the world’s international data that passes each point. The largest are not in the Red Sea. They are in the English Channel and the British approaches, with 44 cables and a quarter of all traffic, and off the east coast of the United States, with 32 cables and a fifth.<sup><a href="#n15">15</a></sup> The centre of the telegraph network and the centre of the fibre network are the places where a cut would hurt the world most, and where a listener can hear the most. In 2013 documents released by Edward Snowden showed that Britain’s signals agency had tapped more than 200 fibre-optic cables where they come ashore, and had run the trial at its station at Bude.<sup><a href="#n30">30</a></sup> Bude is about 120 kilometres up the coast from Porthcurno.</p>
+  </section>
+
+  <section class="step" id="ring">
+    <header><h2>Africa, encircled again</h2><span class="when2">2023–2025</span></header>
+    <p>In 1889 the cable ring around Africa was closed by the Eastern group of companies. In November 2025 it was closed again, by a consortium led by Meta.<sup><a href="#n23">23</a></sup> In 2023 Google had put into service a private cable down the Atlantic side from Lisbon to Cape Town, with branches to Lomé, Lagos, St Helena and Swakopmund. It named the cable for Olaudah Equiano, who by his own account was kidnapped as a child from an Igbo village and shipped across that ocean as a slave.</p>
+    <p>Esther Mwema and Abeba Birhane have read these two systems closely. They find the language of the gift, of bridging the digital divide, wrapped around infrastructure that is owned, controlled and managed from outside the continent, and they find very little made public about its terms. African communities were not consulted when the purposes were set. Their recommendations include disclosure of those terms, real regulatory authority for African states over the cables that land on their shores, and a new name for Equiano.<sup><a href="#n31">31</a></sup> Thorat, reading the cable against Equiano’s own narrative, argues that the name binds the history of the slave trade to a corporate network that runs along its routes.<sup><a href="#n32">32</a></sup></p>
+    <p>There is a real good here and it should be said plainly. A branch of that cable gave St Helena its first fibre in October 2023; until then the island had only satellite.<sup><a href="#n33">33</a></sup> Capacity along both coasts has multiplied. The telegraph brought real goods too. The question the chart puts is the older one: who owns the line, who sets its price, who can read what passes over it, and who decided where it would go.</p>
+  </section>
+
+  <section class="step" id="routes">
+    <header><h2>A route is a decision</h2><span class="when2">2018–2026</span></header>
+    <p>The Pacific Light Cable Network was designed to run from Los Angeles to Hong Kong, and the Hong Kong section was laid. In June 2020 a United States security panel advised against any cable joining American territory directly to Hong Kong, and the owners, Google and Meta, lit only the branches to Taiwan and the Philippines.<sup><a href="#n34">34</a></sup> The newest American-owned cables to Singapore go by Guam and the Java Sea and keep out of the South China Sea. When the consortium behind SEA-ME-WE 6 picked a Chinese company to build it, Washington applied pressure and incentives until the contract went to an American firm.<sup><a href="#n35">35</a></sup> Australia paid most of the cost of the Coral Sea cable to Papua New Guinea and the Solomon Islands after both had made agreements with Huawei.<sup><a href="#n36">36</a></sup></p>
+    <p>China builds as well. The PEACE cable, from Pakistan and East Africa to Marseille, is a 25,000-kilometre system built and owned by Chinese firms, and the 2026 study estimates that 20 to 30 per cent of the world’s data flows pass over a Chinese-owned cable at some point.<sup><a href="#n15">15</a></sup> Indian capital is present on a scale the telegraph age never allowed: Tata Communications owns a ring across the Pacific, and Bharti Airtel and Reliance Jio own cables into Mumbai and Chennai.<sup><a href="#n21">21</a></sup> None of this contradicts the argument of the page. It shows that ownership of the wire is understood everywhere as power, as it was in 1902.</p>
+  </section>
+
+  <section class="step" id="commons">
+    <header><h2>Cables held in common</h2><span class="when2">1902–2020</span></header>
+    <p>The chart also holds lines of another kind. In 2018 Angola’s carrier laid the first cable directly between Africa and South America, and in 2020 Cameroon’s laid a second with a Chinese partner. Cuba’s first fibre came from Venezuela in 2012, owned by state companies of the two countries, because the United States embargo closed the short crossing to Florida. Four years later the United States laid a cable of its own to Cuba. It lands at the naval base at Guantánamo Bay and serves nothing else on the island. In the Pacific the Manatua cable belongs to the governments and operators of Samoa, Niue, the Cook Islands and French Polynesia.<sup><a href="#n21">21</a></sup></p>
+    <p>Public ownership of submarine cable is not a new idea. The Pacific Cable of 1902 was owned by governments. The consortium cables of the 1990s and 2000s were shared among the national carriers of the countries they joined. It is a practice the last fifteen years have set aside.</p>
+  </section>
+
+  <section class="step" id="degrowth">
+    <header><h2>Degrowth and the wire</h2><span class="when2">after 2026</span></header>
+    <p>Michael Kwet’s <i>Digital Degrowth</i> puts two findings together. The first is ecological. The world economy already extracts about twice the material that the planet can sustain, the excess is consumed overwhelmingly in the rich countries, and the digital sector, far from being weightless, adds to its demand for energy every year.<sup><a href="#n19">19</a></sup> The second is colonial. The software, the hardware and the network connections that make up the digital world are owned in a few countries, above all the United States, and that ownership works as colonial ownership has always worked, drawing rents and data outward.<sup><a href="#n37">37</a></sup> He calls the cables the “digital veins” of the arrangement, after Eduardo Galeano.<sup><a href="#n38">38</a></sup></p>
+    <p>A different question about infrastructure follows. The industry asks how much more capacity the world will need, and the answer is always more: TeleGeography expects over a million kilometres of new cable in the next ten years.<sup><a href="#n39">39</a></sup> Mario Pansera, Javier Lloveras and Daniel Durrant point out that the assumption of endless growth is built into the internet’s protocols, finance and design, and that degrowth scholarship has hardly begun to look at the cables and data centres underneath.<sup><a href="#n40">40</a></sup> Kwet asks whom the capacity is for and who owns it. His Digital Tech Deal would hold the digital economy inside planetary limits, end intellectual property, socialise the platforms and treat physical infrastructure as a commons. For submarine cables he proposes an international public consortium that builds and maintains them at cost.<sup><a href="#n19">19</a></sup></p>
+    <p>A decolonial and feminist reading adds what the engineering diagrams leave out: the gutta-percha collectors, the station clerks, the crews of the repair ships that put to sea well over a hundred times a year,<sup><a href="#n2">2</a></sup> the communities on whose beaches the cables land. Infrastructure is made of maintenance, and maintenance is made of people.<sup><a href="#n41">41</a></sup> A just cable would be one whose route, ownership, price and purpose were decided by those it joins. The chart shows how far the present network is from that, and for how long it has been so.</p>
+  </section>
+</article>
+</main>
+
+<div class="back">
+  <section>
+    <h2>Notes</h2>
+    <ol class="notes cols">
+      <li id="n1">NOAA, “Submarine Cables,” gives “over 95 percent”. Jeon and Rysman (2025), citing TeleGeography, give more than 99 per cent, as does Starosielski (2015).</li>
+      <li id="n2">Burdette (2026) for the count. TeleGeography, “Submarine Cable Frequently Asked Questions,” for length (as of early 2024), cable diameter and the frequency of faults.</li>
+      <li id="n3">Starosielski (2015), chapter 1.</li>
+      <li id="n4">Thorat (2019).</li>
+      <li id="n5">Star (1999).</li>
+      <li id="n6">Dates, routes and companies for telegraph cables are from Glover and Burns, Cable Timeline, unless another source is given.</li>
+      <li id="n7">Headrick (1991), which gives the 1892 share; see also Headrick and Griset (2001).</li>
+      <li id="n8">Glover and Burns, pages on the 1870 Falmouth, Gibraltar and Malta cable and on Porthcurno cable station.</li>
+      <li id="n9">Headrick (1991); Glover and Burns, Cable Timeline, entries for 1879.</li>
+      <li id="n10">Rodney (1972), chapter 6.</li>
+      <li id="n11">South African History Online, “Cable communication is established between England and the Cape.”</li>
+      <li id="n12">Müller (2015).</li>
+      <li id="n13">Glover and Burns, Cable Timeline, entries for 1902, and their account of the Pacific cable.</li>
+      <li id="n14">Headrick (1997).</li>
+      <li id="n15">Porcellacchia, Trebesch and Wache (2026). The figures are model estimates.</li>
+      <li id="n16">Headrick (1991); Bruton (2017).</li>
+      <li id="n17">Tully (2009); the estimate of trees is at p. 575. The yield per tree is from “A short history of Singapore’s role in the cable world” (APNIC Blog, 2022).</li>
+      <li id="n18">Choo (2026).</li>
+      <li id="n19">Kwet (2024); the specific proposals and figures cited here are set out in Kwet (2022).</li>
+      <li id="n20">IEEE Milestone 164, “Trans-Atlantic Telephone Fiber-Optic Submarine Cable (TAT-8), 1988.”</li>
+      <li id="n21">Dates, owners, lengths and landings of fibre-optic systems are from the entries of TeleGeography’s Submarine Cable Map as they stood in December 2026, unless another source is given. The original route of FLAG Europe-Asia, its length and its contractor are from NYNEX (1997).</li>
+      <li id="n22">Mauldin (2024).</li>
+      <li id="n23">Meta Engineering (2025).</li>
+      <li id="n24">Lehdonvirta and Mikelsaar (2025).</li>
+      <li id="n25">Mauldin (2025); TeleGeography (2022).</li>
+      <li id="n26">MIT Technology Review (2008); RIPE NCC (2008).</li>
+      <li id="n27">Madory (2025).</li>
+      <li id="n28">Raji (2025).</li>
+      <li id="n29">Berkeley News (2024).</li>
+      <li id="n30">MacAskill et al. (2013).</li>
+      <li id="n31">Mwema and Birhane (2024).</li>
+      <li id="n32">Thorat (2024).</li>
+      <li id="n33">Swinhoe (2023).</li>
+      <li id="n34">US Department of Justice (2020).</li>
+      <li id="n35">Brock (2023).</li>
+      <li id="n36">Australian Department of Foreign Affairs and Trade (2018); Reuters (2019).</li>
+      <li id="n37">Kwet (2019).</li>
+      <li id="n38">Kwet (2021).</li>
+      <li id="n39">Mauldin (2026).</li>
+      <li id="n40">Pansera, Lloveras and Durrant (2024).</li>
+      <li id="n41">Mattern (2018); Star (1999).</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Sources</h2>
+    <ul class="refs cols">
+      <li>Australian Department of Foreign Affairs and Trade. 2018. “The Coral Sea Cable System: Supporting the Future Digital Economies of Papua New Guinea and Solomon Islands.” September 2018.</li>
+      <li>Berkeley News. 2024. “Submarine communications cables.” Interview with Nicole Starosielski, 9 May 2024.</li>
+      <li>Brock, Joe. 2023. “U.S. and China Wage War beneath the Waves – over Internet Cables.” Reuters special report, 24 March 2023.</li>
+      <li>Bruton, Elizabeth. 2017. “‘The Cable Wars’: Military and State Surveillance of the British Telegraph Cable Network during World War One.” In <i>Historicizing Infrastructure</i>, edited by Andreas Marklund and Mogens Rüdiger. Aalborg: Aalborg University Press.</li>
+      <li>Burdette, Lane. 2026. “How Many Submarine Cables Are There, Anyway?” TeleGeography, 23 September 2026.</li>
+      <li>Choo, Eleanor. 2026. “Supplying and Sustaining the Nervous System of the World (c. 1850 to 1939).” Berlin: De Gruyter, 188–208. doi:10.1515/9783111611358-009.</li>
+      <li>Glover, Bill, and Bill Burns. Cable Timeline, 1845–1900 and 1901 onward. <i>History of the Atlantic Cable and Undersea Communications</i>. atlantic-cable.com.</li>
+      <li>Headrick, Daniel R. 1991. <i>The Invisible Weapon: Telecommunications and International Politics, 1851–1945</i>. New York: Oxford University Press.</li>
+      <li>Headrick, Daniel R. 1997. “Radio versus Cable: International Telecommunications before Satellites.” In <i>Beyond the Ionosphere</i>, edited by Andrew J. Butrica. NASA SP-4217.</li>
+      <li>Headrick, Daniel R., and Pascal Griset. 2001. “Submarine Telegraph Cables: Business and Politics, 1838–1939.” <i>Business History Review</i> 75 (3): 543–78.</li>
+      <li>IEEE. 2016. Milestone 164, “Trans-Atlantic Telephone Fiber-Optic Submarine Cable (TAT-8), 1988.” Engineering and Technology History Wiki.</li>
+      <li>Jeon, Jihye, and Marc Rysman. 2025. “International Trade in Data on the Subsea Internet Cable Network.” Working paper, Boston University, July 2025.</li>
+      <li>Kwet, Michael. 2019. “Digital Colonialism: US Empire and the New Imperialism in the Global South.” <i>Race &amp; Class</i> 60 (4): 3–26.</li>
+      <li>Kwet, Michael. 2021. “Digital Colonialism: The Evolution of US Empire.” Transnational Institute, Longreads.</li>
+      <li>Kwet, Michael. 2022. “Digital Ecosocialism: Breaking the Power of Big Tech.” Transnational Institute, 31 May 2022.</li>
+      <li>Kwet, Michael. 2024. <i>Digital Degrowth: Technology in the Age of Survival</i>. London: Pluto Press.</li>
+      <li>Lehdonvirta, Vili, and Anniki Mikelsaar. 2025. “What Meta’s Plan to Build the World’s Longest Undersea Cable Means for Digital Infrastructure and Geopolitics.” Oxford Internet Institute, 10 March 2025.</li>
+      <li>MacAskill, Ewen, Julian Borger, Nick Hopkins, Nick Davies and James Ball. 2013. “GCHQ Taps Fibre-Optic Cables for Secret Access to World’s Communications.” <i>The Guardian</i>, 21 June 2013.</li>
+      <li>Madory, Doug. 2025. “Subsea Cables Parted in Red Sea Again.” Kentik, September 2025.</li>
+      <li>Mattern, Shannon. 2018. “Maintenance and Care.” <i>Places Journal</i>, November 2018.</li>
+      <li>Mauldin, Alan. 2024. “A (Refreshed) List of Content Providers’ Submarine Cable Holdings.” TeleGeography, 27 June 2024, with later updates.</li>
+      <li>Mauldin, Alan. 2025. “International Bandwidth Demand Surpasses 6.4 Pbps.” TeleGeography, 12 May 2025.</li>
+      <li>Mauldin, Alan. 2026. “Forecasting the Next 10 Years of Submarine Cable Investment and Kilometers.” TeleGeography, 7 July 2026.</li>
+      <li>Meta Engineering. 2025. “Connecting Africa and the World.” 17 November 2025.</li>
+      <li>MIT Technology Review. 2008. “Analyzing the Internet Collapse.” 5 February 2008.</li>
+      <li>Müller, Simone M. 2015. “Beyond the Means of 99 Percent of the Population: Business Interests, State Intervention, and Submarine Telegraphy.” <i>Journal of Policy History</i> 27 (3).</li>
+      <li>Mwema, Esther, and Abeba Birhane. 2024. “Undersea Cables in Africa: The New Frontiers of Digital Colonialism.” <i>First Monday</i> 29 (4).</li>
+      <li>NOAA Office of General Counsel. “Submarine Cables.” noaa.gov.</li>
+      <li>NYNEX. 1997. “World’s Longest Undersea Fiber Cable Commences Europe–Middle East–Asia Operations,” 9 December 1997, and earlier releases on the FLAG contract. Verizon news archive.</li>
+      <li>Pansera, Mario, Javier Lloveras and Daniel Durrant. 2024. “The Infrastructural Conditions of (De-)growth: The Case of the Internet.” <i>Ecological Economics</i> 215: 108001.</li>
+      <li>Porcellacchia, Michael, Christoph Trebesch and Benjamin Wache. 2026. “Digital Chokepoints.” Working paper, July 2026.</li>
+      <li>Raji, Rafiq. 2025. “Managing Undersea Cable Disruption in Africa.” NTU-SBF Centre for African Studies, 17 February 2025.</li>
+      <li>Reuters. 2019. “Ousting Huawei, Australia Finishes Laying Undersea Internet Cable for Pacific Allies.” 28 August 2019.</li>
+      <li>RIPE NCC. 2008. “Mediterranean Fibre Cable Cut: A RIPE NCC Analysis.”</li>
+      <li>Rodney, Walter. 1972. <i>How Europe Underdeveloped Africa</i>. London: Bogle-L’Ouverture.</li>
+      <li>Šavrič, Bojan, Tom Patterson and Bernhard Jenny. 2019. “The Equal Earth Map Projection.” <i>International Journal of Geographical Information Science</i> 33 (3): 454–65.</li>
+      <li>South African History Online. “Cable communication is established between England and the Cape.” sahistory.org.za.</li>
+      <li>Star, Susan Leigh. 1999. “The Ethnography of Infrastructure.” <i>American Behavioral Scientist</i> 43 (3): 377–91.</li>
+      <li>Starosielski, Nicole. 2015. <i>The Undersea Network</i>. Durham: Duke University Press.</li>
+      <li>Swinhoe, Dan. 2023. “Google’s Equiano Cable Branch to Saint Helena Activated.” DatacenterDynamics, October 2023.</li>
+      <li>TeleGeography. 2022. “Content Providers Binge on Global Bandwidth.” TeleGeography Blog.</li>
+      <li>TeleGeography. “Submarine Cable Frequently Asked Questions” and Submarine Cable Map, submarinecablemap.com. Consulted December 2026.</li>
+      <li>Thorat, Dhanashree. 2019. “Colonial Topographies of Internet Infrastructure: The Sedimented and Linked Networks of the Telegraph and Submarine Fiber Optic Internet.” <i>South Asian Review</i> 40 (3): 252–67.</li>
+      <li>Thorat, Dhanashree. 2024. “Infrastructural Sovereignty in the Black Atlantic.” <i>Digital Humanities Quarterly</i> 18 (4).</li>
+      <li>Tully, John. 2009. “A Victorian Ecological Disaster: Imperialism, the Telegraph, and Gutta-Percha.” <i>Journal of World History</i> 20 (4): 559–79.</li>
+      <li>US Department of Justice. 2020. “Team Telecom Recommends that the FCC Deny Pacific Light Cable Network System’s Hong Kong Undersea Cable Connection to the United States.” 17 June 2020.</li>
+    </ul>
+  </section>
+
+  <section class="method">
+    <h2>How the chart was made</h2>
+    <p>Dates, companies and landing places for the telegraph cables come from the Cable Timeline compiled by Bill Glover and Bill Burns, checked against Headrick. Those for the fibre-optic systems come from the public entries of TeleGeography’s Submarine Cable Map as they stood in December 2026, and from operators’ announcements. The selection is ours: 41 telegraph lines out of more than a thousand telegraph-era systems, and 78 fibre-optic systems out of about 700. It favours long international routes and leaves out most of the short cables of Europe, East Asia and the Caribbean.</p>
+    <p>The routes are not surveyed positions and were not copied from any map. For each cable we listed the landing places in order and computed a path between them that stays in water, keeps off the coast and takes the shortest way round. Parallel cables are spread apart so that they can be told from one another. Where a system has branches, some are drawn as though the trunk called at each landing. Overland sections are straight lines between a few towns. Read every line as a diagram of what is joined to what.</p>
+    <p>That we had to draw it ourselves is part of the subject. The fullest geographic record of the world’s cables is a commercial product: its maps may be shared, and its data is licensed. The 2026 reconstruction of every cable since 1850 notes that the commercial data it draws on cannot be redistributed. The tables below give our own list of cables, landings and sources.</p>
+    <p>The chart does not show capacity, traffic, the shares held inside a consortium, coaxial telephone cables, satellites, overland fibre or data centres. Planned systems are drawn dotted and may never be built. Land is drawn from Natural Earth as scan lines. The projection is Equal Earth, which keeps areas in true proportion (Šavrič, Patterson and Jenny 2019).</p>
+    <details>
+      <summary>Table of the telegraph lines drawn</summary>
+      <div class="tablewrap"><table id="tabT"><thead><tr><th>Opened</th><th>Line</th><th>Laid for</th><th>Stations</th><th>Source</th></tr></thead><tbody></tbody></table></div>
+    </details>
+    <details>
+      <summary>Table of the fibre-optic systems drawn</summary>
+      <div class="tablewrap"><table id="tabF"><thead><tr><th>In service</th><th>System</th><th>Owners</th><th>Length</th><th>Landings drawn</th><th>Source</th></tr></thead><tbody></tbody></table></div>
+    </details>
+  </section>
+
+  <p class="colophon">Set in Old Standard, a revival by Alexey Kryukov of the types used for scholarly printing around 1900. This page loads nothing from other servers and sets no cookies. With its type and data it weighs about 425 kilobytes.</p>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const cv = $('#map'), g = cv.getContext('2d'), stage = $('#stage'), card = $('#card');
+const RAD = Math.PI / 180, M = Math.sqrt(3) / 2, A1 = 1.340264, A2 = -0.081106, A3 = 0.000893, A4 = 0.003796;
+const norm = l => ((l % 360) + 540) % 360 - 180;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Equal Earth: returns [x per degree of longitude, y] for a latitude in degrees
+function ee(lat) { const t = Math.asin(M * Math.sin(lat * RAD)), t2 = t * t, t6 = t2 * t2 * t2;
+  return [Math.cos(t) / (M * (A1 + 3 * A2 * t2 + t6 * (7 * A3 + 9 * A4 * t2))) * RAD, t * (A1 + A2 * t2 + t6 * (A3 + A4 * t2))]; }
+const XMAX = 180 * ee(0)[0], YMAX = ee(90)[1];
+
+// ---------- state
+const WORLD = { lon0: 35, cx: 0, cy: 0, vw: XMAX * 2 * 1.03, vh: YMAX * 2 * 1.06 };
+const V = { ...WORLD };
+const S = { year: 2026, t: true, f: true, mode: 'era', hi: null, over: null, labels: [], sel: null, hover: null, site: null };
+let K = {}, Wc = 0, Hc = 0, dpr = 1, sc = 1, dirty = true, DATA = null, rows = [], cables = [], byId = new Map();
+let flyA = null, yearA = null, playing = false, stepId = 'top', userView = false, holdUntil = 0;
+
+function tokens() { const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
+  K = { paper: v('--paper'), ink: v('--ink'), red: v('--red'), buoy: v('--buoy'), soft: v('--soft'), landLine: v('--land-line'), landFill: v('--land-fill'), grat: v('--grat'), rule: v('--rule') }; dirty = true; }
+function layout() { Wc = stage.clientWidth; Hc = stage.clientHeight; dpr = Math.min(window.devicePixelRatio || 1, 2.5); cv.width = Math.round(Wc * dpr); cv.height = Math.round(Hc * dpr); dirty = true; }
+function boxView(lon0, w, s, e, n) { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (let i = 0; i <= 16; i++) for (let j = 0; j <= 16; j++) { const lat = s + (n - s) * j / 16, p = ee(lat), x = (w + (e - w) * i / 16 - lon0) * p[0]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }
+  return { lon0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, vw: (x1 - x0) * 1.1, vh: (y1 - y0) * 1.12 }; }
+
+// ---------- steps: what the chart shows beside each section
+const L = (t, lon, lat, k = 'l', a = 'r') => ({ t, lon, lat, k, a });
+const STEPS = {
+  top: { world: 1, y: 2026, t: 1, f: 1 },
+  seabed: { world: 1, y: 2026, t: 0, f: 1 },
+  copper: { box: [-30, -80, 26, 12, 62], y: 1866, t: 1, f: 0, lab: [L('Valentia', -10.3, 51.91), L('Heart’s Content', -53.37, 47.87, 'l', 'l'), L('Dover', 1.37, 51.13), L('North Atlantic Ocean', -33, 38, 's', 'c')] },
+  india: { box: [45, -14, -2, 134, 58], y: 1872, t: 1, f: 0, lab: [L('Porthcurno', -5.65, 50.04, 'l', 'l'), L('Lisbon', -9.33, 38.68, 'l', 'l'), L('Gibraltar', -5.35, 36.13, 'l', 'b'), L('Malta', 14.51, 35.9, 'l', 'b'), L('Alexandria', 29.89, 31.2, 'l', 'b'), L('Aden', 45.01, 12.78, 'l', 'b'), L('Bombay', 72.82, 18.92, 'l', 'a'), L('Madras', 80.29, 13.09, 'l', 'r'), L('Penang', 100.33, 5.42, 'l', 'a'), L('Singapore', 103.85, 1.27, 'l', 'b'), L('Hong Kong', 114.17, 22.28, 'l', 'a'), L('Port Darwin', 130.84, -12.47, 'l', 'b'), L('Tehran', 51.39, 35.69, 'l', 'a'), L('Red Sea', 37.5, 21, 's', 'c'), L('Arabian Sea', 62, 14, 's', 'c')] },
+  africa: { box: [18, -34, -40, 64, 42], y: 1889, t: 1, f: 0, lab: [L('Cádiz', -6.29, 36.53, 'l', 'a'), L('Dakar', -17.45, 14.69, 'l', 'l'), L('Freetown', -13.24, 8.49, 'l', 'l'), L('Accra', -0.2, 5.54, 'l', 'a'), L('Lagos', 3.4, 6.44, 'l', 'a'), L('Luanda', 13.23, -8.81), L('Cape Town', 18.42, -33.92, 'l', 'b'), L('Durban', 31.03, -29.86), L('Zanzibar', 39.19, -6.16), L('Aden', 45.01, 12.78, 'l', 'a'), L('St Vincent', -24.99, 16.89, 'l', 'l')] },
+  pacific: { box: [-170, -252, -48, -112, 56], y: 1906, t: 1, f: 0, lab: [L('Bamfield', -125.14, 48.83, 'l', 'a'), L('Fanning I.', -159.36, 3.86), L('Suva', 178.44, -18.14), L('Norfolk I.', 167.92, -29.02, 'l', 'b'), L('Southport', 153.42, -27.97, 'l', 'l'), L('San Francisco', -122.51, 37.76, 'l', 'a'), L('Honolulu', -157.86, 21.3, 'l', 'a'), L('Midway', -177.37, 28.21, 'l', 'a'), L('Guam', 144.75, 13.47, 'l', 'a'), L('Manila', 120.97, 14.59, 'l', 'l'), L('Yap', 138.13, 9.51, 'l', 'b'), L('Pacific Ocean', -140, -22, 's', 'c')] },
+  allred: { world: 1, y: 1914, t: 1, f: 0, mode: 'owner' },
+  gutta: { box: [108, 92, -11, 123, 13], y: 1914, t: 1, f: 0, lab: [L('Singapore', 103.85, 1.27, 'l', 'a'), L('Penang', 100.33, 5.42, 'l', 'l'), L('Batavia', 106.81, -6.11, 'l', 'b'), L('Malay Peninsula', 102.4, 4.3, 'n', 'c'), L('Sumatra', 101.2, -1.2, 'n', 'c'), L('Borneo', 114.2, 0.6, 'n', 'c'), L('Riau and Lingga Is.', 105.6, -0.3, 'n', 'r')] },
+  glass: { box: [45, -14, -6, 146, 58], y: 1997, t: 1, f: 1, hi: ['f-fea', 't-india70', 't-ext70', 't-china71'], lab: [L('Porthcurno', -5.65, 50.04, 'l', 'l'), L('Alexandria', 29.89, 31.2, 'l', 'b'), L('Mumbai', 72.82, 18.92, 'l', 'a'), L('Penang', 100.33, 5.42, 'l', 'a'), L('Hong Kong', 114.17, 22.28, 'l', 'a'), L('Miura', 139.62, 35.14, 'l', 'a')] },
+  consortia: { world: 1, y: 2009, t: 0, f: 1 },
+  platforms: { world: 1, y: 2026, t: 0, f: 1, mode: 'owner' },
+  shores: { world: 1, y: 2026, t: 1, f: 1, over: 'sites' },
+  chokes: { box: [24, -84, -10, 130, 62], y: 2026, t: 0, f: 1, over: 'chokes', lab: [L('Red Sea', 37.2, 22.5, 's', 'c'), L('Bab-el-Mandeb', 43.3, 12.6, 's', 'b')] },
+  ring: { box: [18, -34, -40, 64, 54], y: 2026, t: 1, f: 1, hi: ['f-equiano', 'f-2africa', 't-wafrica', 't-afdirect', 't-swafrica', 't-eafrica'], lab: [L('Lisbon', -9.33, 38.68, 'l', 'l'), L('Lomé', 1.23, 6.13, 'l', 'a'), L('Lagos', 3.4, 6.44, 'l', 'r'), L('St Helena', -5.72, -15.92, 'l', 'l'), L('Cape Town', 18.42, -33.92, 'l', 'b'), L('Mombasa', 39.67, -4.05), L('Djibouti', 43.15, 11.59, 'l', 'r')] },
+  routes: { box: [128, 96, -14, 160, 42], y: 2026, t: 0, f: 1, hi: ['f-plcn', 'f-plcn-hk', 'f-echo', 'f-apricot', 'f-bifrost', 'f-peace', 'f-smw6', 'f-cs2'], lab: [L('Hong Kong', 114.17, 22.28, 'l', 'l'), L('Taiwan', 121, 24.6, 'n', 'a'), L('Guam', 144.75, 13.47, 'l', 'a'), L('Singapore', 103.85, 1.27, 'l', 'l'), L('South China Sea', 114.5, 13.5, 's', 'c'), L('Java Sea', 111, -5, 's', 'c')] },
+  commons: { box: [-40, -100, -40, 20, 34], y: 2026, t: 0, f: 1, hi: ['f-alba', 'f-gtmo', 'f-sacs', 'f-sail', 'f-manatua', 'f-teams'], lab: [L('Guantánamo Bay', -75.13, 19.9, 'l', 'a'), L('La Guaira', -66.93, 10.6, 'l', 'b'), L('Fortaleza', -38.52, -3.72, 'l', 'l'), L('Sangano', 13.2, -9.55, 'l', 'r'), L('Kribi', 9.91, 2.94, 'l', 'r')] },
+  degrowth: { world: 1, y: 2026, t: 1, f: 1 },
+};
+
+// ---------- data
+function prep(list, era) { return list.map(c => { const segs = c.g.map(([land, a]) => { const pts = [];
+    for (let i = 0; i < a.length; i += 2) { const lon = a[i] / 100, lat = a[i + 1] / 100;
+      if (i) { const pl = a[i - 2] / 100, pt = a[i - 1] / 100; let d = lon - pl; if (d > 180) d -= 360; if (d < -180) d += 360; const n = Math.ceil(Math.max(Math.abs(d), Math.abs(lat - pt)) / 1.5); for (let k = 1; k < n; k++) pts.push(pl + d * k / n, pt + (lat - pt) * k / n); }
+      pts.push(lon, lat); }
+    const n = pts.length / 2, Lo = new Float32Array(n), F = new Float32Array(n), Yu = new Float32Array(n);
+    for (let i = 0; i < n; i++) { Lo[i] = pts[2 * i]; const e = ee(pts[2 * i + 1]); F[i] = e[0]; Yu[i] = e[1]; }
+    return { land, n, Lo, F, Yu, La: pts.filter((_, i) => i % 2), sx: new Float32Array(n), sy: new Float32Array(n), br: new Uint8Array(n) }; });
+  const o = { ...c, era, segs }; delete o.g; return o; }); }
+
+// ---------- drawing
+const DASH = { tel: [7, 3, 1.4, 3], fail: [1.4, 4], plan: [1.4, 3.6], land: [2.6, 2.6] };
+function shown(c) { if (c.era === 't') return S.t && c.y <= S.year; if (!S.f) return false; return c.st === 'planned' ? S.year >= 2026 : c.y <= S.year; }
+function style(c) { let w, a = 1, dash = null, col;
+  if (c.era === 't') { col = K.red; w = 1.25; dash = DASH.tel; if (c.st === 'failed') { a = .55; dash = DASH.fail; }
+    if (S.mode === 'owner') { if (c.cl === 'gb' || c.cl === 'gbs') w = 1.9; else { a *= .45; w = 1; } } }
+  else { col = K.ink; w = 1.05; if (c.st === 'planned' || c.st === 'blocked') dash = DASH.plan; if (c.st === 'retired') a = .6;
+    if (S.mode === 'owner') { if (c.cl === 'h1' || c.cl === 'h2') w = 2; else { a *= .3; w = .9; } } }
+  if (S.hi) { if (S.hi.has(c.id)) w += .7; else a *= .16; }
+  return { col, w, a, dash }; }
+function trace(c, only) { const hx = Wc / 2, hy = Hc / 2, l0 = V.lon0, cx = V.cx, cy = V.cy;
+  for (const s of c.segs) { if (only !== undefined && !!s.land !== only) continue; let pl = 0;
+    for (let i = 0; i < s.n; i++) { const lam = norm(s.Lo[i] - l0), x = hx + (lam * s.F[i] - cx) * sc, y = hy - (s.Yu[i] - cy) * sc; s.sx[i] = x; s.sy[i] = y;
+      if (i === 0 || Math.abs(lam - pl) > 180) { g.moveTo(x, y); s.br[i] = 1; } else { g.lineTo(x, y); s.br[i] = 0; } pl = lam; } } }
+function strokeCable(c, st) { g.globalAlpha = st.a; g.strokeStyle = st.col;
+  g.lineWidth = st.w; g.setLineDash(st.dash || []); g.beginPath(); trace(c, false); g.stroke();
+  if (c.segs.some(s => s.land)) { g.lineWidth = Math.max(.7, st.w * .7); g.setLineDash(DASH.land); g.beginPath(); trace(c, true); g.stroke(); }
+  g.globalAlpha = 1; g.setLineDash([]); }
+function P(lon, lat) { const e = ee(lat); return [Wc / 2 + (norm(lon - V.lon0) * e[0] - V.cx) * sc, Hc / 2 - (e[1] - V.cy) * sc]; }
+function text(t, x, y, kind, align, size) { size = size || (Wc < 520 ? 12 : 14.5);
+  g.font = (kind === 's' ? 'italic ' : '') + size + 'px "Old Standard TT", Georgia, serif'; if (kind === 'n') g.font = size * 1.06 + 'px "Old Standard TT", Georgia, serif';
+  const pad = 7; g.textBaseline = 'middle'; g.textAlign = 'left';
+  if (align === 'l') { g.textAlign = 'right'; x -= pad; } else if (align === 'r') x += pad; else { g.textAlign = 'center'; if (align === 'a') y -= pad + size * .45; if (align === 'b') y += pad + size * .5; }
+  const sp = kind === 's' || kind === 'n'; if (sp) { try { g.letterSpacing = kind === 's' ? '1.5px' : '2px'; } catch (e) {} }
+  g.lineJoin = 'round'; g.lineWidth = 3.4; g.strokeStyle = K.paper; g.strokeText(t, x, y); g.fillStyle = kind === 's' ? K.soft : K.ink; g.fillText(t, x, y);
+  if (sp) { try { g.letterSpacing = '0px'; } catch (e) {} } }
+function dot(x, y, r, fill) { g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fillStyle = fill; g.fill(); g.lineWidth = 1; g.strokeStyle = K.ink; g.stroke(); }
+function diamond(x, y, r, fill) { g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x, y + r); g.lineTo(x - r, y); g.closePath(); g.fillStyle = fill; g.fill(); g.lineWidth = 1; g.strokeStyle = K.ink; g.stroke(); }
+
+function draw() { dirty = false; sc = Math.min(Wc / V.vw, Hc / V.vh);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = K.paper; g.fillRect(0, 0, Wc, Hc);
+  if (!DATA) return;
+  const hx = Wc / 2, hy = Hc / 2, l0 = V.lon0, cx = V.cx, cy = V.cy;
+  // graticule: meridians and parallels every 30 degrees, tropics dashed
+  g.lineWidth = 1; g.strokeStyle = K.grat; g.beginPath();
+  for (let lon = -180; lon < 180; lon += 30) { const lam = norm(lon - l0); for (let lat = -90; lat <= 90; lat += 5) { const e = ee(lat), x = hx + (lam * e[0] - cx) * sc, y = hy - (e[1] - cy) * sc; lat === -90 ? g.moveTo(x, y) : g.lineTo(x, y); } }
+  for (let lat = -60; lat <= 60; lat += 30) { const e = ee(lat), y = hy - (e[1] - cy) * sc; g.moveTo(hx + (-180 * e[0] - cx) * sc, y); g.lineTo(hx + (180 * e[0] - cx) * sc, y); }
+  g.stroke(); g.setLineDash([2, 4]); g.beginPath();
+  for (const lat of [23.44, -23.44]) { const e = ee(lat), y = hy - (e[1] - cy) * sc; g.moveTo(hx + (-180 * e[0] - cx) * sc, y); g.lineTo(hx + (180 * e[0] - cx) * sc, y); }
+  g.stroke(); g.setLineDash([]);
+  // land: one scan line per quarter degree, with a faint fill behind
+  // rows are thinned so that there is never more than one line per pixel, which keeps the tone even at every latitude
+  g.fillStyle = K.landFill; g.strokeStyle = K.landLine; g.lineWidth = Math.max(.6, Math.min(1.2, sc * 0.0052 * .5)); g.beginPath();
+  let acc = 0, py = null;
+  for (let r = 0; r < rows.length; r++) { const R = rows[r], y = hy - (R.y - cy) * sc; acc += py === null ? 1 : y - py; py = y; if (acc < 1) continue; const hgt = acc; acc = 0; if (y < -3 || y > Hc + 3) continue; const a = R.s, f = R.f;
+    for (let i = 0; i < a.length; i += 2) { let la = norm(a[i] - l0), lb = la + (a[i + 1] - a[i]);
+      const seg = (p, q) => { const x1 = hx + (p * f - cx) * sc, x2 = hx + (q * f - cx) * sc; if (x2 < 0 || x1 > Wc) return; g.fillRect(x1, y - hgt / 2 - .25, x2 - x1, hgt + .5); g.moveTo(x1, y); g.lineTo(x2, y); };
+      if (lb > 180) { seg(la, 180); seg(-180, lb - 360); } else seg(la, lb); } }
+  g.stroke();
+  // frame of the projection
+  g.strokeStyle = K.ink; g.lineWidth = 1; g.beginPath();
+  for (let lat = -90; lat <= 90; lat += 3) { const e = ee(lat), x = hx + (-180 * e[0] - cx) * sc, y = hy - (e[1] - cy) * sc; lat === -90 ? g.moveTo(x, y) : g.lineTo(x, y); }
+  for (let lat = 90; lat >= -90; lat -= 3) { const e = ee(lat); g.lineTo(hx + (180 * e[0] - cx) * sc, hy - (e[1] - cy) * sc); }
+  g.closePath(); g.stroke();
+  // chokepoints under the cables
+  if (S.over === 'chokes') for (const k of DATA.chokes) { const p = P(k.p[0], k.p[1]), r = Math.max(9, k.r * RAD * sc * 1.1); g.beginPath(); g.arc(p[0], p[1], r, 0, 6.2832); g.globalAlpha = .42; g.fillStyle = K.buoy; g.fill(); g.globalAlpha = 1; g.lineWidth = 1; g.strokeStyle = K.ink; g.setLineDash([3, 3]); g.stroke(); g.setLineDash([]); }
+  // cables: fibre first, telegraph over it
+  const act = S.sel || S.hover;
+  for (const era of ['f', 't']) for (const c of cables) { if (c.era !== era) continue; c.vis = shown(c); if (!c.vis) continue; strokeCable(c, style(c)); }
+  if (act && act.vis !== false && act.segs) { const st = style(act); g.lineCap = 'round'; strokeCable(act, { col: K.paper, w: st.w + 5, a: 1, dash: null }); strokeCable(act, { col: st.col, w: Math.max(2.6, st.w + 1.2), a: 1, dash: st.dash && act.era === 't' ? [9, 4, 2, 4] : st.dash }); g.lineCap = 'butt';
+    for (const s of act.segs) for (const i of [0, s.n - 1]) dot(s.sx[i], s.sy[i], 3, K.paper); }
+  // overlays above the cables
+  if (S.over === 'chokes') { for (const b of DATA.breaks) { const p = P(b.p[0], b.p[1]); g.lineWidth = 2; g.strokeStyle = K.ink; g.beginPath(); g.moveTo(p[0] - 5, p[1] - 5); g.lineTo(p[0] + 5, p[1] + 5); g.moveTo(p[0] + 5, p[1] - 5); g.lineTo(p[0] - 5, p[1] + 5); g.stroke(); b.sx = p[0]; b.sy = p[1]; }
+    for (const k of DATA.chokes) { const p = P(k.p[0], k.p[1]); text(k.share.toFixed(1).replace('.0', '') + '%', p[0], p[1], 'l', 'c', Wc < 520 ? 13 : 17); } }
+  if (S.over === 'sites' || S.site) for (const s of DATA.sites) { if (S.over !== 'sites' && s !== S.site) continue; const p = P(s.p[0], s.p[1]); s.sx = p[0]; s.sy = p[1]; const on = s === S.site || s === S.hover;
+    if (s.gone) { dot(p[0], p[1], on ? 6 : 4, K.paper); if (s.p2) { const q = P(s.p2[0], s.p2[1]); dot(q[0], q[1], on ? 6 : 4, K.paper); } } else diamond(p[0], p[1], on ? 8 : 5.5, K.buoy);
+    if (on) text(s.n, p[0], p[1], 'l', p[0] > Wc * .7 ? 'l' : 'r', 15); }
+  // place names for the section being read
+  for (const l of S.labels) { const p = P(l.lon, l.lat); if (p[0] < -40 || p[0] > Wc + 40 || p[1] < -20 || p[1] > Hc + 20) continue; if (l.k === 'l') dot(p[0], p[1], 2.6, K.paper); text(l.t, p[0], p[1], l.k, l.a); }
+}
+
+// ---------- hit testing
+function hit(mx, my) { let best = null, bd = 49;
+  if (S.over === 'sites') { let bs = null, sd = 170; for (const s of DATA.sites) { const d = (s.sx - mx) ** 2 + (s.sy - my) ** 2; if (d < sd) { sd = d; bs = s; } } if (bs) return bs; }
+  if (S.over === 'chokes') { for (const b of DATA.breaks) { const d = (b.sx - mx) ** 2 + (b.sy - my) ** 2; if (d < 130) return b; }
+    for (const k of DATA.chokes) { const p = P(k.p[0], k.p[1]), r = Math.max(9, k.r * RAD * sc * 1.1); if ((p[0] - mx) ** 2 + (p[1] - my) ** 2 < r * r * .5) best = k; } }
+  for (const c of cables) { if (!c.vis) continue;
+    for (const s of c.segs) for (let i = 1; i < s.n; i++) { if (s.br[i]) continue; const x1 = s.sx[i - 1], y1 = s.sy[i - 1], x2 = s.sx[i], y2 = s.sy[i];
+      if ((mx < x1 - 7 && mx < x2 - 7) || (mx > x1 + 7 && mx > x2 + 7) || (my < y1 - 7 && my < y2 - 7) || (my > y1 + 7 && my > y2 + 7)) continue;
+      const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy || 1; let t = ((mx - x1) * dx + (my - y1) * dy) / l2; t = t < 0 ? 0 : t > 1 ? 1 : t; const d = (x1 + t * dx - mx) ** 2 + (y1 + t * dy - my) ** 2;
+      const bias = S.hi && S.hi.has(c.id) ? 12 : 0; if (d - bias < bd) { bd = d - bias; best = c; } } }
+  return best; }
+
+// ---------- card
+const esc = s => String(s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+const FLAG = { gb: 'British company', gbs: 'British imperial or colonial government', fr: 'French', de: 'German', us: 'United States company', dk: 'Danish company', ru: 'Russian state', int: 'More than one flag' };
+const OWN = { h1: 'Owned by platform companies alone', h2: 'A platform company among the owners', ca: 'Carriers or infrastructure firms', pu: 'State or public owners' };
+const span = c => c.y2 ? c.y + '–' + c.y2 : String(c.y);
+const stops = (c, max) => c.at.length > max ? c.at.slice(0, max).join(', ') + ' and ' + (c.at.length - max) + ' more' : c.at.join(', ');
+const srcs = c => c.src.map(k => DATA.sources[k]).join('; ');
+function showCard(o) { if (!o) { card.hidden = true; card.innerHTML = ''; return; }
+  let h = '<button class="x" type="button">Close</button>';
+  if (o.segs) { const t = o.era === 't';
+    const state = t ? (o.st === 'failed' ? 'Telegraph cable, laid ' + span(o) + ', failed' : 'Telegraph cable, opened ' + span(o))
+      : o.st === 'planned' ? (o.y >= 2030 ? 'Fibre-optic system, announced, no service date' : 'Fibre-optic system, planned for ' + o.y) : o.st === 'blocked' ? 'Fibre-optic cable, laid but never licensed' : o.st === 'retired' ? 'Fibre-optic system, in service from ' + o.y + ', since retired' : o.st === 'partly planned' ? 'Fibre-optic system, in service in part since ' + o.y : 'Fibre-optic system, in service since ' + o.y;
+    h += '<p class="kind' + (t ? ' tel' : '') + '">' + state + '</p><h3>' + esc(o.n) + '</h3><dl>';
+    h += '<dt>' + (t ? 'Laid for' : 'Owners') + '</dt><dd>' + esc(t ? o.co : o.own) + '</dd>';
+    h += '<dt>' + (t ? 'Flag' : 'Kind') + '</dt><dd>' + (t ? FLAG[o.cl] : OWN[o.cl]) + '</dd>';
+    if (o.km) h += '<dt>Length</dt><dd>' + o.km.toLocaleString('en-GB') + ' km</dd>';
+    h += '<dt>' + (t ? 'Stations' : 'Lands at') + '</dt><dd>' + esc(stops(o, 14)) + '</dd></dl>';
+    if (o.note) h += '<p>' + esc(o.note) + '</p>';
+    h += '<p class="src">' + esc(srcs(o)) + '. Route drawn schematically.</p>'; }
+  else if (o.tel) h += '<p class="kind">Shared shore</p><h3>' + esc(o.n) + '</h3><dl><dt>Telegraph</dt><dd>' + esc(o.tel) + '</dd><dt>Fibre</dt><dd>' + esc(o.fib) + '</dd></dl>';
+  else if (o.share) h += '<p class="kind">Chokepoint</p><h3>' + esc(o.n) + '</h3><p>' + o.cables + ' cables and an estimated ' + o.share + ' per cent of the world’s international data traffic pass here.</p><p class="src">Porcellacchia, Trebesch and Wache (2026), modelled on 2023 data.</p>';
+  else h += '<p class="kind">Cable break</p><h3>' + esc(o.n) + '</h3><p>' + esc(o.t) + '</p>';
+  card.innerHTML = h; card.hidden = false; card.querySelector('.x').onclick = () => select(null); }
+function select(o) { S.sel = o && o.segs ? o : null; S.site = o && o.tel ? o : null; showCard(o); dirty = true;
+  document.querySelectorAll('.sites button').forEach(b => b.setAttribute('aria-pressed', String(!!(S.site && b.dataset.id === S.site.id)))); }
+
+// ---------- movement
+const ease = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+function fly(to, ms = 1100) { if (reduce || ms === 0) { Object.assign(V, to); flyA = null; dirty = true; return; }
+  const from = { ...V }, d = norm(to.lon0 - from.lon0), t0 = performance.now();
+  flyA = now => { let u = Math.min(1, (now - t0) / ms); const e = ease(u); V.lon0 = from.lon0 + d * e; V.cx = from.cx + (to.cx - from.cx) * e; V.cy = from.cy + (to.cy - from.cy) * e; V.vw = from.vw * Math.pow(to.vw / from.vw, e); V.vh = from.vh * Math.pow(to.vh / from.vh, e); dirty = true; return u < 1; }; }
+function setYear(y, animate) { y = Math.round(y);
+  if (animate && !reduce && y !== S.year) { const from = S.year, t0 = performance.now(), ms = Math.min(1600, 300 + Math.abs(y - from) * 12); yearA = now => { const u = Math.min(1, (now - t0) / ms); S.year = Math.round(from + (y - from) * ease(u)); syncYear(); dirty = true; return u < 1; }; }
+  else { yearA = null; S.year = y; syncYear(); dirty = true; } }
+const yr = $('#yr'), ev = $('#ev'), slider = $('#year');
+function syncYear() { yr.textContent = S.year; slider.value = S.year; let e = ''; if (DATA) for (const [y, t] of DATA.events) if (y <= S.year) e = y + ': ' + t; ev.textContent = e; }
+function syncUI() { $('#showT').checked = S.t; $('#showF').checked = S.f; $('#modeEra').checked = S.mode === 'era'; $('#modeOwner').checked = S.mode === 'owner'; key(); }
+function key() { const li = (cls, dash, w, label, extra) => '<li class="' + (extra ? 'extra ' : '') + '"><svg class="' + cls + '" viewBox="0 0 42 12" aria-hidden="true"><line x1="0" y1="6" x2="42" y2="6" stroke="currentColor" stroke-width="' + w + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/></svg>' + label + '</li>';
+  let h = '';
+  if (S.mode === 'owner') { if (S.t) h += li('tel', '7 3 1.4 3', 2.2, 'British-owned telegraph') + li('tel', '7 3 1.4 3', .8, 'telegraph under other flags', true); if (S.f) h += li('', '', 2.2, 'fibre with a platform company as an owner') + li('', '', .6, 'other fibre', true); }
+  else { if (S.t) h += li('tel', '7 3 1.4 3', 1.4, 'telegraph cable, 1851–1911'); if (S.f) h += li('', '', 1.2, 'fibre-optic system, 1988–2026') + li('', '1.4 3.6', 1.2, 'planned, or laid and blocked', true); h += li(S.f ? '' : 'tel', '2.6 2.6', .9, 'overland section', true); }
+  if (S.over === 'sites') h += '<li><svg viewBox="0 0 42 12" aria-hidden="true"><rect x="17" y="2" width="8" height="8" transform="rotate(45 21 6)" fill="var(--buoy)" stroke="currentColor"/></svg>telegraph then, fibre now</li>';
+  if (S.over === 'chokes') h += '<li><svg viewBox="0 0 42 12" aria-hidden="true"><circle cx="21" cy="6" r="5.5" fill="var(--buoy)" fill-opacity=".5" stroke="currentColor" stroke-dasharray="2 2"/></svg>share of world data traffic</li><li><svg viewBox="0 0 42 12" aria-hidden="true"><path d="M17 2l8 8M25 2l-8 8" stroke="currentColor" stroke-width="2"/></svg>cable break</li>';
+  $('#key').innerHTML = h; }
+function applyStep(id, instant) { const st = STEPS[id]; if (!st) return; stepId = id; userView = false; stopPlay();
+  S.t = !!st.t; S.f = !!st.f; S.mode = st.mode || 'era'; S.hi = st.hi ? new Set(st.hi) : null; S.over = st.over || null; S.labels = st.lab || [];
+  select(null); syncUI(); setYear(st.y, !instant);
+  fly(st.world ? WORLD : boxView(...st.box), instant ? 0 : 1100); }
+function tick(now) { if (flyA && !flyA(now)) flyA = null; if (yearA && !yearA(now)) yearA = null;
+  if (playing) { const y = playing.from + (now - playing.t0) / 1000 * 11; if (y >= 2026) { S.year = 2026; stopPlay(); } else S.year = Math.floor(y); syncYear(); dirty = true; }
+  if (dirty) draw(); requestAnimationFrame(tick); }
+const playB = $('#play');
+function stopPlay() { if (!playing) return; playing = null; playB.textContent = 'Play from 1850'; playB.setAttribute('aria-pressed', 'false'); }
+playB.onclick = () => { if (playing) { stopPlay(); return; } yearA = null; S.hi = null; S.mode = 'era'; S.t = S.f = true; syncUI(); if (reduce) { setYear(2026); return; } playing = { from: 1850, t0: performance.now() }; playB.textContent = 'Stop'; playB.setAttribute('aria-pressed', 'true'); };
+slider.oninput = () => { stopPlay(); setYear(+slider.value); };
+$('#showT').onchange = e => { S.t = e.target.checked; key(); dirty = true; };
+$('#showF').onchange = e => { S.f = e.target.checked; key(); dirty = true; };
+document.querySelectorAll('input[name=mode]').forEach(r => r.onchange = () => { S.mode = r.value; S.hi = null; key(); dirty = true; });
+document.querySelectorAll('[data-centre]').forEach(b => b.onclick = () => { userView = true; fly({ ...WORLD, lon0: +b.dataset.centre }); });
+const zoom = f => { userView = true; const vw = Math.max(.25, Math.min(WORLD.vw, V.vw * f)), vh = vw * WORLD.vh / WORLD.vw; fly({ ...V, vw, vh, cx: vw >= WORLD.vw ? 0 : V.cx, cy: vw >= WORLD.vw ? 0 : V.cy }, 350); };
+$('#zin').onclick = () => zoom(.6); $('#zout').onclick = () => zoom(1 / .6); $('#zall').onclick = () => fly({ ...WORLD, lon0: V.lon0 }, 600);
+$('#more').onclick = e => { const o = $('#opts').classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded', String(o)); requestAnimationFrame(layout); };
+
+// pointer: hover and select; drag to move (mouse), ctrl+wheel or pinch-wheel to zoom
+let drag = null;
+const local = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+cv.addEventListener('pointerdown', e => { const p = local(e); drag = { x: p[0], y: p[1], cx: V.cx, cy: V.cy, moved: false, touch: e.pointerType === 'touch' }; if (!drag.touch) cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => { if (!DATA) return; const p = local(e);
+  if (drag && (e.buttons & 1 || drag.touch)) { const dx = p[0] - drag.x, dy = p[1] - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+    if (drag.moved) { flyA = null; userView = true; V.cx = drag.cx - dx / sc; if (!drag.touch) V.cy = drag.cy + dy / sc; cv.classList.add('drag'); dirty = true; } return; }
+  const h = hit(p[0], p[1]); if (h !== S.hover) { S.hover = h; cv.classList.toggle('over', !!h); dirty = true; } });
+const up = e => { if (drag && !drag.moved && DATA) { const p = local(e); select(hit(p[0], p[1])); } drag = null; cv.classList.remove('drag'); };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', () => { drag = null; cv.classList.remove('drag'); });
+cv.addEventListener('pointerleave', () => { if (S.hover) { S.hover = null; cv.classList.remove('over'); dirty = true; } });
+cv.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); userView = true; flyA = null; const p = local(e), f = Math.exp(e.deltaY * .01), vw = Math.max(.25, Math.min(WORLD.vw, V.vw * f)), k = vw / V.vw;
+  const ux = V.cx + (p[0] - Wc / 2) / sc, uy = V.cy - (p[1] - Hc / 2) / sc; V.cx = ux - (ux - V.cx) * k; V.cy = uy - (uy - V.cy) * k; V.vw = vw; V.vh = vw * WORLD.vh / WORLD.vw; dirty = true; }, { passive: false });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !card.hidden) select(null); });
+
+// go to one cable or one shore
+function focusCable(c) { let sx = 0, sy = 0; for (const s of c.segs) for (let i = 0; i < s.n; i++) { sx += Math.cos(s.Lo[i] * RAD); sy += Math.sin(s.Lo[i] * RAD); }
+  const lon0 = Math.atan2(sy, sx) / RAD; let w = 1e9, e = -1e9, so = 90, n = -90;
+  for (const s of c.segs) for (let i = 0; i < s.n; i++) { const d = norm(s.Lo[i] - lon0); if (d < w) w = d; if (d > e) e = d; const la = s.La[i]; if (la < so) so = la; if (la > n) n = la; }
+  const padx = Math.max(6, (e - w) * .15), pady = Math.max(5, (n - so) * .2); let v = boxView(lon0, lon0 + Math.max(-179, w - padx), Math.max(-80, so - pady), lon0 + Math.min(179, e + padx), Math.min(84, n + pady));
+  if (v.vw > WORLD.vw * .8) v = { ...WORLD, lon0 }; userView = true; S.hi = null; if (c.era === 't') S.t = true; else S.f = true; if (!shown(c)) setYear(c.st === 'planned' ? 2026 : Math.max(S.year, c.y)); syncUI(); fly(v); select(c); }
+function focusSite(s) { userView = true; S.over = 'sites'; S.t = S.f = true; S.hi = null; S.mode = 'era'; S.labels = []; setYear(2026, true); syncUI();
+  fly(s.p2 ? boxView(-30, -70, 30, 8, 62) : boxView(s.p[0], s.p[0] - 27, Math.max(-70, s.p[1] - 17), s.p[0] + 27, Math.min(80, s.p[1] + 17))); select(s); }
+
+// ---------- tables and lists built from the data
+function build() {
+  $('#sites').innerHTML = DATA.sites.map(s => '<li><button type="button" data-id="' + s.id + '" aria-pressed="false"' + (s.gone ? ' class="gone"' : '') + '>' + esc(s.n) + '</button></li>').join('');
+  $('#sites').onclick = e => { const b = e.target.closest('button'); if (!b) return; const s = DATA.sites.find(x => x.id === b.dataset.id); if (S.site === s) { select(null); return; } focusSite(s); };
+  const rowT = c => '<tr><td class="n">' + span(c) + (c.st === 'failed' ? ' (failed)' : '') + '</td><td><button type="button" data-id="' + c.id + '">' + esc(c.n) + '</button></td><td>' + esc(c.co) + '</td><td>' + esc(c.at.join(', ')) + '</td><td>' + esc(c.src.join(', ')) + '</td></tr>';
+  const rowF = c => '<tr><td class="n">' + (c.st === 'planned' ? (c.y >= 2030 ? 'announced' : 'planned ' + c.y) : c.y) + (c.st === 'retired' ? ' (retired)' : c.st === 'blocked' ? ' (not lit)' : '') + '</td><td><button type="button" data-id="' + c.id + '">' + esc(c.n) + '</button></td><td>' + esc(c.own) + '</td><td class="n">' + (c.km ? c.km.toLocaleString('en-GB') + ' km' : '') + '</td><td>' + esc(c.at.join(', ')) + '</td><td>' + esc(c.src.join(', ')) + '</td></tr>';
+  const byYear = (a, b) => a.y - b.y || a.n.localeCompare(b.n);
+  $('#tabT tbody').innerHTML = cables.filter(c => c.era === 't').sort(byYear).map(rowT).join('');
+  $('#tabF tbody').innerHTML = cables.filter(c => c.era === 'f').sort(byYear).map(rowF).join('');
+  const abbr = Object.entries(DATA.sources).map(([k, v]) => k + ': ' + v).join('. ');
+  document.querySelectorAll('.tablewrap').forEach(w => { const p = document.createElement('p'); p.className = 'src'; p.style.cssText = 'font-size:.8125rem;font-style:italic;margin:.6rem 0 0'; p.textContent = 'Sources. ' + abbr + '.'; w.after(p); });
+  document.querySelector('.back').addEventListener('click', e => { const b = e.target.closest('td button'); if (!b) return; const c = byId.get(b.dataset.id); holdUntil = performance.now() + 3000; document.querySelector('.chart').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); focusCable(c); });
+}
+
+// ---------- start
+tokens(); layout(); syncYear();
+new ResizeObserver(() => layout()).observe(stage);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', tokens);
+new MutationObserver(tokens).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+Promise.all([fetch('data/land.json').then(r => r.json()), fetch('data/cables.json').then(r => r.json())]).then(([land, data]) => {
+  rows = land.rows.map((a, r) => { const e = ee(90 - (r + .5) * land.res); return { s: a.map(v => v / 100), f: e[0], y: e[1] }; });
+  DATA = data; cables = [...prep(data.tel, 't'), ...prep(data.fib, 'f')]; cables.forEach(c => byId.set(c.id, c));
+  $('#load').remove(); build(); syncYear(); key(); dirty = true;
+  const steps = [...document.querySelectorAll('#top, .step')];
+  const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting && e.target.id !== stepId) { if (performance.now() < holdUntil) stepId = e.target.id; else applyStep(e.target.id); } }, { rootMargin: matchMedia('(max-width: 900px)').matches ? '-72% 0px -22% 0px' : '-46% 0px -50% 0px' });
+  steps.forEach(s => io.observe(s));
+  if (document.fonts && document.fonts.load) document.fonts.load('italic 15px "Old Standard TT"').then(() => { dirty = true; });
+}).catch(() => { $('#load').textContent = 'The chart data did not load. If you opened this file straight from a disk, serve the folder over HTTP instead.'; });
+requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

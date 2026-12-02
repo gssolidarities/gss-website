@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Annotative Maps — Global South Solidarities</title>
+  <meta name="description" content="A room for research maps of solidarity, infrastructure, and refusal — each one a long look, each one annotated. Global South Solidarities." />
+  <meta property="og:title" content="Annotative Maps — GSS" />
+  <meta property="og:description" content="Research maps of solidarity, infrastructure, and refusal." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=IBM+Plex+Mono:wght@400;500&family=Cormorant+Garamond:ital,wght@0,400;1,400&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #0a0809;
+      --bg-2: #131014;
+      --paper: #f6f0e5;
+      --dim: #c9c0b2;
+      --faint: #867c6d;
+      --gold: #d4a017;
+      --amber: #ed9a44;
+      --crimson: #c0190f;
+      --green: #3ce072;
+      --fire: #f07a1a;
+      --line: #28242e;
+      --line-2: #3c3745;
+      --display: 'Fraunces', serif;
+      --body: 'Cormorant Garamond', serif;
+      --mono: 'IBM Plex Mono', monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg); color: var(--paper);
+      font-family: var(--body);
+      -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden; line-height: 1.6;
+    }
+    a { color: var(--amber); text-decoration: none; }
+    a:hover { color: var(--paper); }
+    img { max-width: 100%; display: block; }
+
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 1;
+      opacity: 0.045; mix-blend-mode: screen;
+      background-image: radial-gradient(circle at center, rgba(255,255,255,0.4) 1px, transparent 1.5px);
+      background-size: 3px 3px;
+    }
+
+    /* nav */
+    nav.top {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 32px;
+      background: linear-gradient(to bottom, rgba(10,8,9,0.94), rgba(10,8,9,0.5));
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+      border-bottom: 1px solid transparent;
+    }
+    nav.top .mark { color: var(--paper); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 10px; }
+    nav.top .mark .t { color: var(--amber); }
+    nav.top .links { display: flex; gap: 22px; align-items: center; }
+    nav.top .links a { color: var(--dim); text-decoration: none; transition: color 140ms ease; border: 0; }
+    nav.top .links a:hover { color: var(--amber); }
+    nav.top .links a.ghost { padding: 7px 14px; border: 1px solid var(--line-2); border-radius: 20px; color: var(--paper); }
+    nav.top .links a.ghost:hover { border-color: var(--amber); color: var(--amber); }
+
+    /* ───────── HERO ───────── */
+    header.hero {
+      position: relative; padding: 140px 32px 70px;
+      min-height: 72vh; display: flex; align-items: center;
+      overflow: hidden;
+      border-bottom: 1px solid var(--line);
+    }
+    .hero-bg {
+      position: absolute; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse at 12% 20%, rgba(212,160,23,0.09), transparent 55%),
+        radial-gradient(ellipse at 88% 80%, rgba(60,224,114,0.06), transparent 55%);
+    }
+    .hero-inner {
+      position: relative; z-index: 2; max-width: 1280px; margin: 0 auto; width: 100%;
+    }
+    .kick {
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.3em;
+      color: var(--gold); text-transform: uppercase;
+      margin-bottom: 28px; display: inline-flex; align-items: center; gap: 16px;
+    }
+    .kick::before { content: ""; width: 42px; height: 1px; background: var(--gold); display: inline-block; }
+    h1.hero-ttl {
+      font-family: var(--display); font-weight: 300;
+      font-size: clamp(56px, 10vw, 150px); line-height: 0.92;
+      letter-spacing: -0.038em; color: var(--paper);
+      margin-bottom: 26px;
+    }
+    h1.hero-ttl em { font-style: italic; color: var(--gold); font-weight: 300; }
+    .hero-sub {
+      font-family: var(--body); font-size: clamp(18px, 2vw, 24px);
+      font-style: italic; line-height: 1.5; color: var(--dim);
+      max-width: 680px; margin-bottom: 36px;
+    }
+    .hero-sub em { font-style: normal; color: var(--amber); }
+    .hero-meta {
+      display: flex; gap: 32px; flex-wrap: wrap;
+      font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--faint); padding-top: 24px; border-top: 1px solid var(--line); max-width: 760px;
+    }
+    .hero-meta .k { color: var(--faint); margin-right: 8px; }
+    .hero-meta .v { color: var(--paper); }
+
+    /* ───────── index strip ───────── */
+    section.strip {
+      padding: 36px 32px; border-bottom: 1px solid var(--line);
+      background: var(--bg-2);
+    }
+    .strip-wrap {
+      max-width: 1280px; margin: 0 auto;
+      display: flex; justify-content: space-between; gap: 32px; flex-wrap: wrap;
+      font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase;
+    }
+    .strip-wrap .cell { color: var(--dim); display: inline-flex; align-items: baseline; gap: 10px; }
+    .strip-wrap .cell .n { font-family: var(--display); font-size: 22px; font-weight: 400; color: var(--gold); font-style: italic; }
+    .strip-wrap .cell .l { color: var(--faint); }
+
+    /* ───────── maps grid ───────── */
+    section.maps {
+      padding: clamp(80px, 12vh, 140px) 32px;
+    }
+    .maps-wrap { max-width: 1280px; margin: 0 auto; }
+    .maps-head { max-width: 760px; margin-bottom: 56px; }
+    .maps-head .lab {
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--amber); margin-bottom: 20px;
+      display: inline-flex; align-items: center; gap: 14px;
+    }
+    .maps-head .lab::before { content: ""; width: 42px; height: 1px; background: var(--amber); display: inline-block; }
+    .maps-head h2 {
+      font-family: var(--display); font-weight: 400;
+      font-size: clamp(32px, 5vw, 56px); line-height: 1.1; letter-spacing: -0.025em;
+      margin-bottom: 18px;
+    }
+    .maps-head h2 em { font-style: italic; color: var(--amber); }
+    .maps-head p {
+      font-family: var(--body); font-size: clamp(16px, 1.6vw, 18px); font-style: italic;
+      color: var(--dim); line-height: 1.65;
+    }
+
+    .maps-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 28px;
+    }
+    @media (max-width: 860px) { .maps-grid { grid-template-columns: 1fr; } }
+
+    .map-card {
+      position: relative;
+      background: rgba(255,255,255,0.025);
+      border: 1px solid var(--line-2);
+      padding: 38px 34px 32px;
+      transition: all 320ms cubic-bezier(.16,1,.3,1);
+      display: flex; flex-direction: column;
+      color: inherit; text-decoration: none; border-radius: 0;
+      min-height: 480px;
+    }
+    .map-card::after {
+      content: ""; position: absolute; left: 34px; right: 34px; bottom: 0; height: 2px;
+      background: var(--accent, var(--gold));
+      transform: scaleX(0); transform-origin: left; transition: transform 380ms cubic-bezier(.16,1,.3,1);
+    }
+    .map-card:hover {
+      background: rgba(255,255,255,0.04);
+      border-color: color-mix(in srgb, var(--accent, var(--gold)) 55%, var(--line-2));
+      transform: translateY(-5px);
+      box-shadow: 0 30px 70px -20px rgba(0,0,0,0.6);
+    }
+    .map-card:hover::after { transform: scaleX(1); }
+    .map-card.c-green { --accent: var(--green); }
+    .map-card.c-gold  { --accent: var(--gold); }
+
+    .mc-top {
+      display: flex; justify-content: space-between; align-items: baseline;
+      padding-bottom: 20px; border-bottom: 1px solid var(--line);
+      margin-bottom: 24px;
+    }
+    .mc-num {
+      font-family: var(--display); font-weight: 400; font-style: italic;
+      font-size: 36px; color: var(--accent, var(--gold)); line-height: 1;
+    }
+    .mc-tag {
+      font-family: var(--mono); font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--accent, var(--gold)); padding: 4px 10px;
+      border: 1px solid color-mix(in srgb, var(--accent, var(--gold)) 55%, transparent);
+      border-radius: 14px;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .mc-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent, var(--gold)); box-shadow: 0 0 8px var(--accent, var(--gold)); }
+
+    .mc-ttl {
+      font-family: var(--display); font-weight: 400;
+      font-size: clamp(30px, 4vw, 44px); line-height: 1.1; letter-spacing: -0.02em;
+      color: var(--paper); margin-bottom: 8px;
+    }
+    .mc-sub {
+      font-family: var(--body); font-style: italic; font-size: 17px;
+      color: var(--dim); margin-bottom: 20px;
+    }
+    .mc-desc {
+      font-family: var(--body); font-size: 16px; color: var(--dim);
+      line-height: 1.65; margin-bottom: 24px; flex-grow: 1;
+    }
+    .mc-desc em { color: var(--paper); font-style: italic; }
+    .mc-facts {
+      display: flex; flex-wrap: wrap; gap: 8px 20px;
+      font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--faint); margin-bottom: 28px;
+    }
+    .mc-facts .v { color: var(--accent, var(--gold)); margin-right: 4px; }
+    .mc-cta {
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--paper); display: inline-flex; align-items: center; gap: 10px;
+      padding-top: 18px; border-top: 1px dashed var(--line);
+      transition: color 160ms ease;
+    }
+    .map-card:hover .mc-cta { color: var(--accent, var(--gold)); }
+    .mc-cta .ar { transition: transform 200ms ease; }
+    .map-card:hover .mc-cta .ar { transform: translateX(5px); }
+
+    /* ───────── forthcoming ───────── */
+    section.forth {
+      padding: clamp(80px, 12vh, 140px) 32px;
+      border-top: 1px solid var(--line);
+      background: linear-gradient(to bottom, var(--bg), var(--bg-2));
+    }
+    .forth-wrap { max-width: 1180px; margin: 0 auto; }
+    .forth-head { max-width: 680px; margin-bottom: 36px; }
+    .forth-head .lab {
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--faint); margin-bottom: 18px;
+      display: inline-flex; align-items: center; gap: 14px;
+    }
+    .forth-head .lab::before { content: ""; width: 42px; height: 1px; background: var(--faint); display: inline-block; }
+    .forth-head h2 {
+      font-family: var(--display); font-weight: 400; font-style: italic;
+      font-size: clamp(24px, 3vw, 32px); line-height: 1.2; letter-spacing: -0.015em;
+      color: var(--paper); margin-bottom: 14px;
+    }
+    .forth-head p {
+      font-family: var(--body); font-size: 16px; font-style: italic;
+      color: var(--dim); line-height: 1.6;
+    }
+    .forth-list {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1px;
+      background: var(--line); border: 1px solid var(--line);
+    }
+    .forth-cell {
+      background: rgba(10,8,9,0.6); padding: 24px 22px;
+    }
+    .forth-cell .num {
+      font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em;
+      color: var(--faint); margin-bottom: 10px;
+    }
+    .forth-cell h3 {
+      font-family: var(--display); font-weight: 400;
+      font-size: 20px; letter-spacing: -0.005em;
+      color: var(--dim); margin-bottom: 8px;
+    }
+    .forth-cell p {
+      font-family: var(--body); font-style: italic; font-size: 14px;
+      color: var(--faint); line-height: 1.5;
+    }
+
+    /* ───────── about ───────── */
+    section.about {
+      padding: clamp(80px, 12vh, 140px) 32px;
+      border-top: 1px solid var(--line);
+    }
+    .about-wrap { max-width: 760px; margin: 0 auto; }
+    .about-wrap .lab {
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--amber); margin-bottom: 18px;
+      display: inline-flex; align-items: center; gap: 14px;
+    }
+    .about-wrap .lab::before { content: ""; width: 42px; height: 1px; background: var(--amber); display: inline-block; }
+    .about-wrap h2 {
+      font-family: var(--display); font-weight: 400;
+      font-size: clamp(26px, 3.4vw, 36px); line-height: 1.2; letter-spacing: -0.02em;
+      margin-bottom: 20px;
+    }
+    .about-wrap h2 em { font-style: italic; color: var(--amber); }
+    .about-wrap p {
+      font-family: var(--body); font-size: 17px; color: var(--dim); line-height: 1.7;
+      margin-bottom: 16px;
+    }
+    .about-wrap p a {
+      color: var(--amber); border-bottom: 1px solid color-mix(in srgb, var(--amber) 40%, transparent);
+    }
+    .about-wrap p a:hover { border-bottom-color: var(--amber); }
+
+    /* footer */
+    footer {
+      border-top: 1px solid var(--line); padding: 36px 32px;
+      display: flex; flex-wrap: wrap; gap: 16px;
+      align-items: center; justify-content: space-between;
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em;
+      color: var(--faint); text-transform: uppercase;
+    }
+    footer .t { color: var(--amber); }
+    footer a { color: var(--faint); border: 0; }
+    footer a:hover { color: var(--amber); }
+
+    @media (max-width: 720px) {
+      nav.top .links a:not(.ghost):not(.mark) { display: none; }
+      header.hero { padding: 120px 20px 50px; min-height: auto; }
+      section.strip, section.maps, section.forth, section.about { padding-left: 20px; padding-right: 20px; }
+      .map-card { padding: 28px 22px 24px; min-height: 420px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="/mobile-fixes.css">
+</head>
+<body>
+
+<nav class="top">
+  <a href="/" class="mark">GSS<span class="t">·</span>Annotative Maps</a>
+  <div class="links">
+    <a href="/archive.html">The Archive</a>
+    <a href="/pedagogy.html">Pedagogy</a>
+    <a href="/gss-ai.html">GSS<span style="color:var(--amber)">·</span>AI</a>
+    <a href="/gss-about-v2.html" class="ghost">About</a>
+  </div>
+</nav>
+
+<!-- ────────── HERO ────────── -->
+<header class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-inner">
+    <div class="kick">A room of research maps</div>
+    <h1 class="hero-ttl">Annotative<br/><em>Maps.</em></h1>
+    <p class="hero-sub">
+      Research maps of <em>solidarity</em>, <em>infrastructure</em>, and <em>refusal</em> &mdash;
+      each one a long look, each one annotated. Click into a map for the full essay,
+      the data, and the citations.
+    </p>
+    <div class="hero-meta">
+      <div><span class="k">Current</span><span class="v">02 maps</span></div>
+      <div><span class="k">Forthcoming</span><span class="v">several in curation</span></div>
+      <div><span class="k">Built for</span><span class="v">Global South Solidarities</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ────────── STRIP ────────── -->
+<section class="strip">
+  <div class="strip-wrap">
+    <div class="cell"><span class="n">02</span><span class="l">maps live</span></div>
+    <div class="cell"><span class="n">39</span><span class="l">solidarity nodes mapped</span></div>
+    <div class="cell"><span class="n">119</span><span class="l">submarine cables traced</span></div>
+    <div class="cell"><span class="n">1850</span><span class="l">earliest cable date</span></div>
+    <div class="cell"><span class="n">2026</span><span class="l">latest build</span></div>
+  </div>
+</section>
+
+<!-- ────────── MAPS GRID ────────── -->
+<section class="maps">
+  <div class="maps-wrap">
+    <div class="maps-head">
+      <div class="lab">The two live now</div>
+      <h2>A map is a long argument. <em>These are arguments we meant to make.</em></h2>
+      <p>Each entry below is a research map &mdash; data behind it, essay beside it, sources beneath it. These are not illustrations of a point made elsewhere; the mapping is the argument.</p>
+    </div>
+
+    <div class="maps-grid">
+
+      <a href="/planetary-justice-map/" class="map-card c-green">
+        <div class="mc-top">
+          <div class="mc-num">01</div>
+          <div class="mc-tag"><span class="dot"></span>Live</div>
+        </div>
+        <h3 class="mc-ttl">Planetary Justice Map</h3>
+        <p class="mc-sub">Gendered networks of revolutionary solidarity</p>
+        <p class="mc-desc">An interactive research map of radical solidarities across borders: seven revolutionary figures and three movements of the Global Souths at launch, now grown to <em>23 figures of resistance across six continents and 16 revolutionary solidarity movements</em>, with documented ties, labelled interpretive readings, coded primary materials, a century timeline, and Chicago / BibTeX citation export. Built on MapLibre GL.</p>
+        <div class="mc-facts">
+          <div><span class="v">23</span>figures</div>
+          <div><span class="v">16</span>movements</div>
+          <div><span class="v">6</span>continents</div>
+          <div><span class="v">29</span>primary materials</div>
+        </div>
+        <span class="mc-cta">Launch the map <span class="ar">→</span></span>
+      </a>
+
+      <a href="/long-wire/" class="map-card c-gold">
+        <div class="mc-top">
+          <div class="mc-num">02</div>
+          <div class="mc-tag"><span class="dot"></span>New</div>
+        </div>
+        <h3 class="mc-ttl">The Long Wire</h3>
+        <p class="mc-sub">Submarine telegraph cables of 1850&ndash;1914 and the fibre lines laid along them</p>
+        <p class="mc-desc">A map and essay on the colonial submarine telegraph and its fibre-optic afterlife &mdash; <em>41 telegraph lines, 78 fibre systems</em>, their shared shores and the chokepoints that both eras route through. Read with Michael Kwet's <em>Digital Degrowth</em>. Built as a sea chart pinned beside a column of text, light and dark, no external dependencies.</p>
+        <div class="mc-facts">
+          <div><span class="v">41</span>telegraph lines</div>
+          <div><span class="v">78</span>fibre systems</div>
+          <div><span class="v">1850–2026</span></div>
+          <div><span class="v">static</span>no deps</div>
+        </div>
+        <span class="mc-cta">Open The Long Wire <span class="ar">→</span></span>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- ────────── FORTHCOMING ────────── -->
+<section class="forth">
+  <div class="forth-wrap">
+    <div class="forth-head">
+      <div class="lab">In the pipeline</div>
+      <h2>Forthcoming maps.</h2>
+      <p>The room is sized to grow. Entries land here when the data, the essay, and the citations are all ready together.</p>
+    </div>
+    <div class="forth-list">
+      <div class="forth-cell">
+        <div class="num">03 &middot; In curation</div>
+        <h3>— slot open —</h3>
+        <p>Pitch a research map that belongs beside the two above.</p>
+      </div>
+      <div class="forth-cell">
+        <div class="num">04 &middot; In curation</div>
+        <h3>— slot open —</h3>
+        <p>Pitch a research map that belongs beside the two above.</p>
+      </div>
+      <div class="forth-cell">
+        <div class="num">05 &middot; In curation</div>
+        <h3>— slot open —</h3>
+        <p>Pitch a research map that belongs beside the two above.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ────────── ABOUT ────────── -->
+<section class="about">
+  <div class="about-wrap">
+    <div class="lab">On the method</div>
+    <h2>Annotative <em>in both senses.</em></h2>
+    <p>An annotation is a note set beside a thing &mdash; a line in a margin, a legend on a chart. These maps are <em>annotative</em> because they carry their notes with them: every point has a dossier, every line a citation, every chokepoint a paragraph. You can read the map as a map, or read the annotations as an essay. Neither is secondary.</p>
+    <p>The method is open: the data file sits next to the page, the sources sit next to the data, and each map includes a method note that says how its routes or coordinates were derived. This room will grow over the next year.</p>
+    <p>Have a map you want to pitch? Write to <a href="mailto:globalsouthsolidarities@gmail.com">globalsouthsolidarities@gmail.com</a>.</p>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 &middot; Global South Solidarities &middot; Annotative Maps</span>
+  <span><a href="/">Home</a> &middot; <a href="/archive.html">The Archive</a> &middot; <a href="/gss-ai.html">GSS<span class="t">·</span>AI</a></span>
+</footer>
+
+</body>
+</html>
